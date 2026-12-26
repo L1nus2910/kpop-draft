@@ -661,4 +661,6 @@ export default {
 "推しに♡で1票（今日は3票まで）": "Tap ♡ to vote for your fave (3 a day)",
 "推しに♡で1票・今日の残り {n}票": "Tap ♡ to vote · {n} left today",
 "{name}に1票": "Vote for {name}",
+"その他の事務所": "Other agencies",
+"その他すべて（{n}社）": "All others ({n})",
 };
