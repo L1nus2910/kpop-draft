@@ -363,6 +363,12 @@ export async function watchPublicRooms(onList, onError) {
 }
 
 /** オンライン画面を開いた時点で接続の準備をしておく（ルーム作成・参加を速くする） */
+let warmed = false;
 export function warmup() {
-  if (onlineConfigured() && navigator.onLine) identity().catch(() => {});
+  if (warmed || !onlineConfigured() || !navigator.onLine) return;
+  warmed = true;
+  // 読み込み・ログインに加えて、データベースとの通信路（WebSocket）も先に開いておく
+  identity()
+    .then(() => window.firebase.database().ref("lobby").limitToLast(1).once("value"))
+    .catch(() => { warmed = false; });
 }

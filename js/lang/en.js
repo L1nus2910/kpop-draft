@@ -600,4 +600,6 @@ export default {
 "あなたの推し": "Your Bias",
 "投票する": "Vote now",
 "好きなグループとメンバーに投票しよう。": "Vote for your favorite groups and members.",
+"イタリア": "Italy",
+"英国": "UK",
 };

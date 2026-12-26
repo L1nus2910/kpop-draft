@@ -7,6 +7,9 @@ import { store, HISTORY_LIMIT } from "./store.js";
 // オンライン・画像共有は必要になったときだけ読み込む（最初の表示を軽くする）
 const loadShare = () => import("./share.js");
 let onlineModule = null;
+// 並べ替え用（毎回作ると重いので1つを使い回す）
+const jaCompare = new Intl.Collator("ja").compare;
+const langCompare = new Intl.Collator(lang).compare;
 const loadOnline = () => (onlineModule ||= import("./online.js"));
 const MAX_PLAYERS = 10;
 const onlineConfigured = () => {
@@ -339,7 +342,7 @@ const limitGroups = () => limitGroupsCache || (limitGroupsCache = (() => {
     idols.forEach(idol => fn(idol).forEach(value => { if (value && value !== "未公表" && value !== "未確認") map.set(value, (map.get(value) || 0) + 1); }));
     return [...map.entries()];
   };
-  const generations = count(i => [i.generation]).sort((a, b) => a[0].localeCompare(b[0], "ja"));
+  const generations = count(i => [i.generation]).sort((a, b) => jaCompare(a[0], b[0]));
   const nationalities = count(i => String(i.nationality || "").split("・")).sort((a, b) => b[1] - a[1]);
   const agencies = count(i => [agencyFilterName(i.agency)]).sort((a, b) => b[1] - a[1]);
   return [
@@ -552,7 +555,7 @@ function schedule(fn, ms) {
 function stopDirector() { clearTimeout(directorTimer); directorTimer = null; }
 
 const T = {
-  intro: 1900, lotteryIntro: 1200, shownLocal: 2800, shownOnline: 4000,
+  intro: 1900, lotteryIntro: 1200, shownLocal: 2800, shownOnline: 3200,
   aiBid: 450, aiPick: 650, envelope: 800, readyLocal: 900, opening: 2300, resultOnline: 5200, resultLocal: 6000
 };
 
@@ -852,10 +855,10 @@ function compareCandidates(a, b) {
   const recommended = () =>
     (b.popularityStars || 0) - (a.popularityStars || 0) ||
     (Number(b.popularitySortScore) || 0) - (Number(a.popularitySortScore) || 0) ||
-    memberName(a).localeCompare(memberName(b), lang);
+    langCompare(memberName(a), memberName(b));
   if (S.pool.sort === "score") return (Number(b.popularityScore) || 0) - (Number(a.popularityScore) || 0) || recommended();
   if (S.pool.sort === "generation") return (parseInt(a.generation, 10) || 0) - (parseInt(b.generation, 10) || 0) || recommended();
-  if (S.pool.sort === "name") return memberName(a).localeCompare(memberName(b), lang) || recommended();
+  if (S.pool.sort === "name") return langCompare(memberName(a), memberName(b)) || recommended();
   return recommended();
 }
 
@@ -933,7 +936,7 @@ function updateFilterOptions() {
   FILTERS.forEach(([key, label, get]) => {
     const select = $(`select[data-filter="${key}"]`);
     if (!select) return;
-    const values = [...new Set(candidates(key, false).map(get))].sort((a, b) => a.localeCompare(b, "ja"));
+    const values = [...new Set(candidates(key, false).map(get))].sort(jaCompare);
     if (S.pool[key] && !values.includes(S.pool[key])) values.unshift(S.pool[key]);
     select.innerHTML = `<option value="">${tr("{label}：すべて", { label })}</option>` + values.map(v => `<option value="${esc(v)}" ${v === S.pool[key] ? "selected" : ""}>${esc(key === "generation" || key === "nationality" ? valueLabel(v) : v)}</option>`).join("");
     select.classList.toggle("is-set", Boolean(S.pool[key]));

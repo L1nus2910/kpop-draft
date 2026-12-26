@@ -9,6 +9,7 @@ import { tr } from "./i18n.js";
 import { groups, idols, normalizeSearchText, searchRank, shortAgencyName, fullAgencyName, groupAliases, looseSearchText, agencyFilterName } from "./data.js";
 import { identity, onlineConfigured } from "./online.js";
 import { $, esc, icon, toast, memberName, valueLabel } from "./ui.js";
+const jaCompare = new Intl.Collator("ja").compare;
 
 export const VOTES_PER_DAY = 3;
 const DAY = 86400000;
@@ -239,7 +240,7 @@ function filteredItems() {
     });
     return list.sort((a, b) => (rank.get(a.key) - rank.get(b.key)) || ((Number(P.tally[b.key]) || 0) - (Number(P.tally[a.key]) || 0)) || (a.order - b.order));
   }
-  return list.slice().sort((a, b) => ((Number(P.tally[b.key]) || 0) - (Number(P.tally[a.key]) || 0)) || (a.order - b.order) || a.name.localeCompare(b.name, "ja"));
+  return list.slice().sort((a, b) => ((Number(P.tally[b.key]) || 0) - (Number(P.tally[a.key]) || 0)) || (a.order - b.order) || jaCompare(a.name, b.name));
 }
 
 function draw() {
@@ -284,7 +285,7 @@ function drawFilters() {
   box.innerHTML = defs.map(([key, label]) => {
     const counts = new Map();
     ITEMS[P.kind].filter(item => matchesFilters(item, P.filters, key)).forEach(item => (item.f[key] || []).forEach(v => counts.set(v, (counts.get(v) || 0) + 1)));
-    const values = [...counts.keys()].sort((a, b) => (key === "generation" ? a.localeCompare(b, "ja") : (counts.get(b) - counts.get(a)) || a.localeCompare(b, "ja")));
+    const values = [...counts.keys()].sort((a, b) => (key === "generation" ? jaCompare(a, b) : (counts.get(b) - counts.get(a)) || jaCompare(a, b)));
     const current = P.filters[key];
     if (current && !values.includes(current)) values.unshift(current);
     const show = v => (key === "agency" ? shortAgencyName(v) || v : valueLabel(v));
