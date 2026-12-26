@@ -649,4 +649,12 @@ export default {
 "推しに毎日3票": "3 votes a day for your faves",
 "パックを開けよう": "Open a pack",
 "その他": "Others",
+"{n}票入れました": "Voted ×{n}",
+"1票": "1 vote",
+"推しはいた？ その場で1票": "Got your fave? Vote right here",
+"このメンバーに1票": "Vote for this member",
+"今日は3票まで": "Up to 3 votes today",
+"今日の票は使い切りました": "You've used today's votes",
+"人気投票のランキングを見る": "See the popularity ranking",
+"投票できませんでした。通信状態を確認してください。": "Couldn't vote. Please check your connection.",
 };

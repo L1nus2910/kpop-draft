@@ -8,7 +8,7 @@ export const PACK_MAX = 10;
 const SITE = "https://kdraft.pages.dev/";
 const ZUKAN_KEY = "kdraftZukan";
 const jaCompare = new Intl.Collator("ja").compare;
-const P = { size: 1, agency: "", generation: "", cards: [], fresh: new Set(), flipped: new Set(), dealing: false, screen: "pack", resetArmed: false };
+const P = { voted: new Map(), voteLeft: null, voteError: "", size: 1, agency: "", generation: "", cards: [], fresh: new Set(), flipped: new Set(), dealing: false, screen: "pack", resetArmed: false };
 let view = null;
 
 // ------------------------------------------------------------ 図鑑（この端末に保存）
@@ -169,6 +169,29 @@ function renderPackScreen() {
     </div>`;
 }
 
+const loadPoll = () => import("./poll.js");
+
+function voteBlock() {
+  const left = P.voteLeft;
+  const rows = P.cards.map((idol, i) => {
+    const done = P.voted.get(i) || 0;
+    return `<li class="gv-row">
+      <span class="gv-name"><b>${esc(memberName(idol))}</b><small>${esc(idol.group)}</small></span>
+      ${done ? `<button type="button" class="gv-done" data-pack="vote-see" data-index="${i}">${tr("{n}票入れました", { n: done })}<span aria-hidden="true">›</span></button>` : ""}
+      <button type="button" class="gv-btn" data-pack="vote" data-index="${i}" ${left === 0 ? "disabled" : ""}>${icon("heart")}${tr("1票")}</button>
+    </li>`;
+  }).join("");
+  return `<section class="gacha-vote" aria-labelledby="gvTitle">
+    <div class="gv-head">
+      <h3 id="gvTitle">${P.cards.length > 1 ? tr("推しはいた？ その場で1票") : tr("このメンバーに1票")}</h3>
+      <span class="gv-left">${left === null ? tr("今日は3票まで") : left > 0 ? tr("今日の残り {n}票", { n: left }) : tr("今日の票は使い切りました")}</span>
+    </div>
+    ${P.voteError ? `<p class="gv-error">${esc(P.voteError)}</p>` : ""}
+    <ul class="gv-list">${rows}</ul>
+    <a class="gv-more" href="#/vote">${tr("人気投票のランキングを見る")}<span aria-hidden="true">›</span></a>
+  </section>`;
+}
+
 function renderResult() {
   const allOpen = P.flipped.size === P.cards.length;
   return `
@@ -177,6 +200,7 @@ function renderResult() {
         <div><span class="eyebrow">${esc(packName())} PACK</span><h2>${allOpen ? (P.cards.length > 1 ? tr("チーム完成") : tr("このメンバーが出ました")) : tr("カードをタップしてめくろう")}</h2></div>
       </div>
       <div class="pack-grid ${P.cards.length === 1 ? "is-single" : ""} ${P.dealing ? "is-dealing" : ""}">${P.cards.map(cardHTML).join("")}</div>
+      ${allOpen ? voteBlock() : ""}
       <div class="pack-bar">
         ${allOpen
           ? `<button type="button" class="btn btn-primary btn-lg" data-pack="open">${tr("もう1回")}</button>`
@@ -233,6 +257,10 @@ function record(cards) {
 
 function show(cards) {
   P.cards = cards;
+  P.voted = new Map();
+  P.voteError = "";
+  // 投票の準備（ログイン・残り票数）を裏で始めておく
+  loadPoll().then(m => m.quickReady()).then(left => { P.voteLeft = left; if (P.flipped.size === P.cards.length) render(); }).catch(() => {});
   record(cards);
   P.flipped = new Set();
   P.dealing = !reducedMotion();
@@ -301,6 +329,8 @@ function onClick(event) {
   else if (action === "generation") { P.generation = target.dataset.value; render(); }
   else if (action === "open") open();
   else if (action === "flip") flip(Number(target.dataset.index));
+  else if (action === "vote") castVote(Number(target.dataset.index), target);
+  else if (action === "vote-see") loadPoll().then(m => m.openVoteFor(P.cards[Number(target.dataset.index)]));
   else if (action === "flip-all") P.cards.forEach((_, i) => setTimeout(() => flip(i), reducedMotion() ? 0 : i * 90));
   else if (action === "back") { P.cards = []; P.screen = "pack"; render(); window.scrollTo({ top: 0 }); }
   else if (action === "zukan") { P.screen = "zukan"; render(); window.scrollTo({ top: 0 }); }
@@ -308,6 +338,23 @@ function onClick(event) {
     if (!P.resetArmed) { P.resetArmed = true; render(); return; }
     zukan = {}; saveZukan(); P.resetArmed = false; render();
   }
+}
+
+async function castVote(index, button) {
+  const idol = P.cards[index];
+  if (!idol || button.disabled) return;
+  button.disabled = true;
+  button.classList.remove("is-pop"); void button.offsetWidth; button.classList.add("is-pop");
+  try {
+    const m = await loadPoll();
+    const ok = await m.quickVote(idol);
+    P.voteLeft = m.quickRemaining();
+    if (ok) { P.voted.set(index, (P.voted.get(index) || 0) + 1); P.voteError = ""; }
+    else P.voteError = tr("今日の票はもう使い切りました");
+  } catch (error) {
+    P.voteError = error?.message || tr("投票できませんでした。通信状態を確認してください。");
+  }
+  render();
 }
 
 function onChange(event) {
