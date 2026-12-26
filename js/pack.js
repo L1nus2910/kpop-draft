@@ -8,7 +8,7 @@ export const PACK_MAX = 10;
 const SITE = "https://kdraft.pages.dev/";
 const ZUKAN_KEY = "kdraftZukan";
 const jaCompare = new Intl.Collator("ja").compare;
-const P = { voted: new Map(), voteLeft: null, voteError: "", size: 1, agency: "", generation: "", cards: [], fresh: new Set(), flipped: new Set(), dealing: false, screen: "pack", resetArmed: false };
+const P = { subAgency: "", voted: new Map(), voteLeft: null, voteError: "", size: 1, agency: "", generation: "", cards: [], fresh: new Set(), flipped: new Set(), dealing: false, screen: "pack", resetArmed: false };
 let view = null;
 
 // ------------------------------------------------------------ 図鑑（この端末に保存）
@@ -35,7 +35,8 @@ const OTHER = "__other";
 const agencyMatch = idol => {
   if (!P.agency) return true;
   const name = agencyFilterName(idol.agency);
-  return P.agency === OTHER ? !MAIN_AGENCIES.includes(name) : name === P.agency;
+  if (P.agency === OTHER) return P.subAgency ? name === P.subAgency : !MAIN_AGENCIES.includes(name);
+  return name === P.agency;
 };
 const matches = idol => agencyMatch(idol) && (!P.generation || idol.generation === P.generation);
 function pool() {
@@ -52,6 +53,17 @@ function options() {
   };
   optionsCache = {
     agencies: count(i => agencyFilterName(i.agency)).sort((a, b) => b[1] - a[1] || jaCompare(a[0], b[0])),
+    // 「その他」に入る事務所（人数の多い順）。同じ人は1人として数える
+    others: (() => {
+      const map = new Map();
+      idols.forEach(idol => {
+        const v = agencyFilterName(idol.agency);
+        if (!v || v === "未確認" || MAIN_AGENCIES.includes(v)) return;
+        if (!map.has(v)) map.set(v, new Set());
+        map.get(v).add(idol.personKey);
+      });
+      return [...map.entries()].map(([v, set]) => [v, set.size]).sort((a, b) => b[1] - a[1] || jaCompare(a[0], b[0]));
+    })(),
     generations: count(i => i.generation).sort((a, b) => jaCompare(a[0], b[0]))
   };
   return optionsCache;
@@ -69,7 +81,7 @@ function draw() {
 }
 
 const packName = () => {
-  const parts = [P.agency === OTHER ? tr("その他") : P.agency ? (shortAgencyName(P.agency) || P.agency) : "", P.generation ? valueLabel(P.generation) : ""].filter(Boolean);
+  const parts = [P.agency === OTHER ? (P.subAgency ? (shortAgencyName(P.subAgency) || P.subAgency) : tr("その他")) : P.agency ? (shortAgencyName(P.agency) || P.agency) : "", P.generation ? valueLabel(P.generation) : ""].filter(Boolean);
   return parts.length ? parts.join(" × ") : tr("全員");
 };
 
@@ -142,6 +154,11 @@ function renderPackScreen() {
       ${MAIN_AGENCIES.map(v => chip("agency", v, shortAgencyName(v) || v, P.agency === v)).join("")}
       ${chip("agency", OTHER, tr("その他"), P.agency === OTHER)}
     </div>
+    ${P.agency === OTHER ? `<label class="pack-sub-agency"><span>${tr("その他の事務所")}</span>
+      <select class="select" data-pack="sub-agency">
+        <option value="">${tr("その他すべて（{n}社）", { n: opts.others.length })}</option>
+        ${opts.others.map(([v, n]) => `<option value="${esc(v)}" ${P.subAgency === v ? "selected" : ""}>${esc(shortAgencyName(v) || v)}（${tr("{n}人", { n })}）</option>`).join("")}
+      </select></label>` : ""}
     <div class="pack-chips is-sub" role="group" aria-label="${tr("世代")}">
       ${chip("generation", "", tr("すべての世代"), !P.generation)}
       ${opts.generations.map(([v]) => chip("generation", v, valueLabel(v), P.generation === v)).join("")}
@@ -204,6 +221,10 @@ function updateVoteUI() {
   if (err) { err.textContent = P.voteError; err.hidden = !P.voteError; }
 }
 
+// 列の数：端に1枚だけ余らないように枚数から決める
+const gridCols = n => (n <= 5 ? n : Math.ceil(n / 2));            // パソコン・iPad 横（5枚→5列、8枚→4×2、10枚→5×2）
+const gridColsTablet = n => (n <= 4 || n % 4 === 0 || n === 7 ? Math.min(n, 4) : 3); // iPad 縦（5枚→3＋2、6枚→3×2）
+
 function renderResult() {
   const allOpen = P.flipped.size === P.cards.length;
   return `
@@ -212,7 +233,7 @@ function renderResult() {
         <div><span class="eyebrow">${esc(packName())} PACK</span><h2>${allOpen ? (P.cards.length > 1 ? tr("チーム完成") : tr("このメンバーが出ました")) : tr("カードをタップしてめくろう")}</h2></div>
       </div>
       ${voteStatus()}
-      <div class="pack-grid ${P.cards.length === 1 ? "is-single" : ""} ${P.dealing ? "is-dealing" : ""}">${P.cards.map(cardHTML).join("")}</div>
+      <div class="pack-grid ${P.cards.length === 1 ? "is-single" : ""} ${P.dealing ? "is-dealing" : ""}" style="--cols:${gridCols(P.cards.length)};--cols-t:${gridColsTablet(P.cards.length)}">${P.cards.map(cardHTML).join("")}</div>
       <div class="pack-bar">
         ${allOpen
           ? `<button type="button" class="btn btn-primary btn-lg" data-pack="open">${tr("もう1回")}</button>`
@@ -339,7 +360,7 @@ function onClick(event) {
   const action = target.dataset.pack;
   if (action !== "reset-zukan") P.resetArmed = false;
   if (action === "size") { P.size += Number(target.dataset.step); render(); }
-  else if (action === "agency") { P.agency = target.dataset.value; render(); }
+  else if (action === "agency") { P.agency = target.dataset.value; P.subAgency = ""; render(); }
   else if (action === "generation") { P.generation = target.dataset.value; render(); }
   else if (action === "open") open();
   else if (action === "flip") flip(Number(target.dataset.index));
@@ -378,6 +399,7 @@ async function castVote(index, button) {
 
 function onChange(event) {
   const target = event.target.closest("[data-pack]");
+  if (target?.dataset.pack === "sub-agency") { P.subAgency = target.value; render(); }
 }
 
 export function renderPack(el) {

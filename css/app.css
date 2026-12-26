@@ -1673,7 +1673,6 @@ button.back-link { font: inherit; font-weight: 700; font-size: var(--fs-base); c
 .pack-result-head h2 { margin: var(--sp-1) 0 0; font-size: var(--fs-2xl); font-weight: 800; letter-spacing: -0.01em; }
 .pack-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-4); perspective: 1200px; }
 .pack-grid.is-single { grid-template-columns: minmax(0, 300px); justify-content: center; }
-@media (min-width: 840px) { .pack-grid:not(.is-single) { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-5); } }
 
 /* トレカ */
 .pcard { position: relative; aspect-ratio: 5 / 7; padding: 0; border: 0; background: none; font: inherit; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -1853,3 +1852,55 @@ button.back-link { font: inherit; font-weight: 700; font-size: var(--fs-base); c
 .gv-more:hover { color: var(--accent); }
 .gv-error { margin: calc(var(--sp-2) * -1) 0 var(--sp-3); font-size: var(--fs-sm); color: var(--danger); }
 @media (prefers-reduced-motion: reduce) { .pcard-vote, .pcard-slot.is-open .pcard-vote { transition: none; } .pcard-vote.is-pop .icon, .pack-grid.is-dealing .pcard-slot { animation: none; } }
+
+/* ================================================================
+   画面サイズごとの最適化（スマホ・iPad・パソコン、縦横どちらも）
+   ================================================================ */
+/* アイドルガチャ：カードは真ん中にそろえ、枚数と画面幅に合わせて大きさを決める */
+/* 列の数は枚数から決める（JS の gridCols）。並べきれない分は次の行の真ん中にそろう */
+.pack-grid:not(.is-single) { --c: var(--cols, 5); --gap: var(--sp-4); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap); }
+.pack-grid:not(.is-single) > .pcard-slot { flex: 0 0 auto; width: min(216px, (100% - (var(--c) - 1) * var(--gap)) / var(--c)); }
+@media (min-width: 840px) { .pack-grid:not(.is-single) { --gap: var(--sp-5); } }
+@media (min-width: 600px) and (max-width: 839px) { .pack-grid:not(.is-single) { --c: var(--cols-t, 3); } }
+@media (max-width: 599px) { .pack-grid:not(.is-single) { --c: 2; --gap: var(--sp-3); } }
+.pack-result-head, .gv-status, .gv-error { max-width: calc(216px * 5 + var(--sp-5) * 4); margin-inline: auto; }
+.pack-result-head { justify-content: center; text-align: center; }
+.gv-status { justify-content: center; }
+.gv-error { text-align: center; }
+/* 下のボタンはタブレット・パソコンでは横に伸ばしすぎない */
+@media (min-width: 600px) {
+  .pack-bar { justify-content: center; }
+  .pack-bar .btn-primary { flex: 0 1 360px; }
+}
+
+/* ドラフトの候補：iPad 縦は3列 */
+@media (min-width: 600px) and (max-width: 839px) {
+  .card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* 高さの低い横向き（スマホ横・小さいウィンドウ）：固定表示を減らして見える範囲を広げる */
+@media (orientation: landscape) and (max-height: 520px) {
+  .order-strip, .pool-tools, .draft-tabs, .setup-aside { position: static; }
+  .pack-bar { position: static; margin-top: var(--sp-4); }
+  .pack-grid.is-single { grid-template-columns: minmax(0, min(300px, 52vh)); }
+  .pack-grid:not(.is-single) > .pcard-slot { width: min(46vh, (100% - (var(--c) - 1) * var(--gap)) / var(--c)); }
+  .kv h1 { font-size: clamp(30px, 9vh, 48px); }
+  .view { padding-top: var(--sp-3); }
+}
+
+/* 大きい画面：読みやすい行の長さにする */
+@media (min-width: 1200px) {
+  .pack-lead, .poll-hero p { max-width: 64ch; }
+}
+/* 「その他」を選んだ時の事務所の選択 */
+.pack-sub-agency { display: flex; align-items: center; gap: var(--sp-2); max-width: 420px; margin: var(--sp-2) auto 0; }
+.pack-sub-agency > span { flex: none; font-size: var(--fs-sm); font-weight: 700; color: var(--ink-2); }
+.pack-sub-agency .select { flex: 1; min-width: 0; min-height: var(--tap); font-size: var(--fs-input); }
+/* カードの文字はカードの幅に合わせる（iPad で5枚並んでも名前が途中で折れない） */
+.pcard-slot { container-type: inline-size; }
+@supports (font-size: 1cqi) {
+  .pcard-art strong { font-size: clamp(15px, 15cqi, 30px); }
+  .is-single .pcard-art strong { font-size: clamp(28px, 13cqi, 40px); }
+  .pcard-head > span, .pcard-new { font-size: clamp(11px, 6.4cqi, 13px); }
+  .pcard-info small, .pcard-foot { font-size: clamp(11px, 6cqi, 12px); }
+}
