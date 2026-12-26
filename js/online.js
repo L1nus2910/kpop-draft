@@ -104,18 +104,22 @@ export class Room {
   static async create({ name, settings }) {
     const uid = await identity();
     const db = window.firebase.database();
-    let code = makeCode();
-    for (let attempt = 0; attempt < 4 && (await db.ref(`rooms/${code}/status`).once("value")).exists(); attempt += 1) {
-      code = makeCode();
-    }
     const teamName = normalizeName(name, tr("ホスト"));
-    await db.ref(`rooms/${code}`).set({
-      hostUid: uid,
-      status: "lobby",
-      settings,
-      players: { [uid]: { name: teamName, teamName, order: 0, host: true } }
-    });
-    return new Room(code, uid, true);
+    // 先に空きを確かめず、そのまま作る（同じコードが使用中ならルールで弾かれるので、別のコードでやり直す）
+    for (let attempt = 0; ; attempt += 1) {
+      const code = makeCode();
+      try {
+        await db.ref(`rooms/${code}`).set({
+          hostUid: uid,
+          status: "lobby",
+          settings,
+          players: { [uid]: { name: teamName, teamName, order: 0, host: true } }
+        });
+        return new Room(code, uid, true);
+      } catch (error) {
+        if (attempt >= 4 || !String(error?.code || error?.message || "").toUpperCase().includes("PERMISSION")) throw error;
+      }
+    }
   }
 
   /** 参加（すでにメンバーなら再接続）。戻り値 { room, rejoined } */
@@ -124,9 +128,13 @@ export class Room {
     const normalized = normalizeCode(code);
     if (normalized.length !== 8) throw new Error(tr("8文字のルームコードを入力してください。"));
     const db = window.firebase.database();
-    const statusSnap = await db.ref(`rooms/${normalized}/status`).once("value");
+    // 確認の読み込みは同時に出して、待ち時間を1回分にまとめる
+    const [statusSnap, memberSnap, oldRequest] = await Promise.all([
+      db.ref(`rooms/${normalized}/status`).once("value"),
+      db.ref(`rooms/${normalized}/players/${uid}`).once("value"),
+      db.ref(`rooms/${normalized}/joinRequests/${uid}`).once("value").catch(() => null)
+    ]);
     if (!statusSnap.exists()) throw new Error(tr("ルームが見つかりません。コードを確かめるか、ホストに新しいリンクをもらってください。"));
-    const memberSnap = await db.ref(`rooms/${normalized}/players/${uid}`).once("value");
     const member = memberSnap.val();
     if (member) {
       if (member.kickedByHost) throw new Error(tr("このルームからは退出させられたため、再参加できません。"));
@@ -137,7 +145,7 @@ export class Room {
     const room = new Room(normalized, uid, false);
     const requestRef = room.ref.child(`joinRequests/${uid}`);
     // 前回の申請（満員・締め切りの返事など）が残っていると新しく出せないので、先に消す
-    if ((await requestRef.once("value").catch(() => null))?.exists()) await requestRef.remove().catch(() => {});
+    if (oldRequest?.exists()) await requestRef.remove().catch(() => {});
     await requestRef.set({ name: normalizeName(name), createdAt: Date.now() }).catch(error => {
       throw new Error(String(error?.code || error?.message || "").includes("PERMISSION")
         ? tr("このルームには参加できませんでした。ドラフトが始まったか、ルームが終了した可能性があります。")

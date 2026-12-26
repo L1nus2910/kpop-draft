@@ -2504,6 +2504,12 @@ window.addEventListener("offline", () => toast(tr("オフラインになりま�
 window.addEventListener("online", () => toast(tr("オンラインに戻りました")));
 refreshInstallUI();
 
+// 画面が落ち着いたら、人気投票・アイドルガチャの部品を先に読み込んでおく（開いた瞬間に表示できる）
+window.addEventListener("load", () => {
+  const idle = window.requestIdleCallback || (fn => setTimeout(fn, 1500));
+  idle(() => { loadPack().catch(() => {}); loadPoll().catch(() => {}); }, { timeout: 4000 });
+});
+
 if ("serviceWorker" in navigator && (location.protocol === "https:" || ["localhost", "127.0.0.1"].includes(location.hostname))) {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(() => {}));
 }
