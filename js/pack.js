@@ -29,8 +29,8 @@ function people() {
   peopleCache = [...map.entries()].map(([key, list]) => ({ key, list }));
   return peopleCache;
 }
-// 事務所のボタン：この4つ＋「その他」（4つ以外をまとめたもの）
-const MAIN_AGENCIES = ["JYP Entertainment", "SM Entertainment", "HYBE", "STARSHIP Entertainment"];
+// 事務所のボタン：この5つ＋「その他」（5つ以外をまとめたもの）
+const MAIN_AGENCIES = ["JYP Entertainment", "SM Entertainment", "YG Entertainment", "HYBE", "STARSHIP Entertainment"];
 const OTHER = "__other";
 const agencyMatch = idol => {
   if (!P.agency) return true;
