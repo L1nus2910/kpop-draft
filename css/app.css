@@ -1815,3 +1815,5 @@ button.back-link { font: inherit; font-weight: 700; font-size: var(--fs-base); c
   .more-copy b { font-size: var(--fs-body); }
   .more-copy small { font-size: var(--fs-xs); }
 }
+/* 事務所のボタンは6つなので、全部見えるように折り返す */
+.pack-chips:not(.is-sub) { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }

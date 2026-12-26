@@ -648,4 +648,5 @@ export default {
 "ドラフトのほかに": "More to play",
 "推しに毎日3票": "3 votes a day for your faves",
 "パックを開けよう": "Open a pack",
+"その他": "Others",
 };

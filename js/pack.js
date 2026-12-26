@@ -29,7 +29,15 @@ function people() {
   peopleCache = [...map.entries()].map(([key, list]) => ({ key, list }));
   return peopleCache;
 }
-const matches = idol => (!P.agency || agencyFilterName(idol.agency) === P.agency) && (!P.generation || idol.generation === P.generation);
+// 事務所のボタン：この4つ＋「その他」（4つ以外をまとめたもの）
+const MAIN_AGENCIES = ["JYP Entertainment", "SM Entertainment", "HYBE", "STARSHIP Entertainment"];
+const OTHER = "__other";
+const agencyMatch = idol => {
+  if (!P.agency) return true;
+  const name = agencyFilterName(idol.agency);
+  return P.agency === OTHER ? !MAIN_AGENCIES.includes(name) : name === P.agency;
+};
+const matches = idol => agencyMatch(idol) && (!P.generation || idol.generation === P.generation);
 function pool() {
   return people().map(p => ({ key: p.key, list: p.list.filter(matches) })).filter(p => p.list.length);
 }
@@ -61,7 +69,7 @@ function draw() {
 }
 
 const packName = () => {
-  const parts = [P.agency ? (shortAgencyName(P.agency) || P.agency) : "", P.generation ? valueLabel(P.generation) : ""].filter(Boolean);
+  const parts = [P.agency === OTHER ? tr("その他") : P.agency ? (shortAgencyName(P.agency) || P.agency) : "", P.generation ? valueLabel(P.generation) : ""].filter(Boolean);
   return parts.length ? parts.join(" × ") : tr("全員");
 };
 
@@ -114,8 +122,6 @@ function renderPackScreen() {
   const max = Math.max(1, Math.min(PACK_MAX, available));
   if (P.size > max) P.size = max;
   const { got, total } = progress();
-  const topAgencies = opts.agencies.slice(0, 8);
-  const inTop = !P.agency || topAgencies.some(([v]) => v === P.agency);
   wallHtml ||= wall();
   return `
     <div class="pack-top">
@@ -128,11 +134,8 @@ function renderPackScreen() {
 
     <div class="pack-chips" role="group" aria-label="${tr("事務所")}">
       ${chip("agency", "", tr("全員"), !P.agency)}
-      ${topAgencies.map(([v]) => chip("agency", v, shortAgencyName(v) || v, P.agency === v)).join("")}
-      <select class="pack-chip-select ${inTop ? "" : "is-on"}" data-pack="agency-select" aria-label="${tr("ほかの事務所")}">
-        <option value="">${tr("ほかの事務所")}</option>
-        ${opts.agencies.slice(8).map(([v, n]) => `<option value="${esc(v)}" ${P.agency === v ? "selected" : ""}>${esc(shortAgencyName(v) || v)}（${n}）</option>`).join("")}
-      </select>
+      ${MAIN_AGENCIES.map(v => chip("agency", v, shortAgencyName(v) || v, P.agency === v)).join("")}
+      ${chip("agency", OTHER, tr("その他"), P.agency === OTHER)}
     </div>
     <div class="pack-chips is-sub" role="group" aria-label="${tr("世代")}">
       ${chip("generation", "", tr("すべての世代"), !P.generation)}
@@ -309,7 +312,6 @@ function onClick(event) {
 
 function onChange(event) {
   const target = event.target.closest("[data-pack]");
-  if (target?.dataset.pack === "agency-select") { P.agency = target.value; render(); }
 }
 
 export function renderPack(el) {
