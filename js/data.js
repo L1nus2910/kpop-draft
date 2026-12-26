@@ -1021,19 +1021,20 @@ function personKeyFor(group, name) {
 
 let nextId = 1;
 const idols = groups.flatMap(group =>
-  group.members.map(member => ({
+  group.members.map(member => { let korean; return {
     id: String(nextId++),
     name: member[0],
     japaneseName: toJapaneseMemberName(member[0]),
     japaneseSearchName: member[0].toLowerCase() === "sakura" ? "宮脇咲良" : "",
     personKey: personKeyFor(group.name, member[0]),
-    koreanName: toKoreanMemberName(member[0]),
+    // ハングル表記は使う時に初めて作る（起動を軽くする）
+    get koreanName() { return korean ?? (korean = toKoreanMemberName(member[0])); },
     nationality: member[1],
     group: group.name,
     agency: agencyByGroup[group.name] || "未確認",
     generation: group.generation,
     activity: group.activity
-  }))
+  }; })
 );
 
 const agencyShortLabels = {
@@ -1256,22 +1257,32 @@ Object.entries(extraGroupAliases).forEach(([group, text]) => {
 // 検索用の文字列（ひらがな・カタカナ・英字・ハングルを正規化済み）
 // name … メンバー名（部分一致）／ other … グループ・事務所・国籍（グループの別表記は前方一致）
 const PREFIX_ONLY = "\u0001";
-const candidateSearchTextById = new Map(idols.map(idol => [idol.id, {
+// 検索用の文字は、最初に検索した時に作って覚えておく（起動を軽くする）
+const candidateSearchTextById = new Map();
+const idolById = new Map(idols.map(idol => [idol.id, idol]));
+const aliasCache = new Map();
+const aliasesOf = group => aliasCache.get(group) || (aliasCache.set(group, String(groupAliases[group] || "").split(" ").filter(Boolean)), aliasCache.get(group));
+const buildSearchText = idol => ({
   name: [idol.name, idol.japaneseName, idol.japaneseSearchName, idol.koreanName]
     .filter(Boolean).map(normalizeSearchText),
   other: [
     ...[idol.group, idol.nationality, idol.agency, agencyFilterName(idol.agency)].map(normalizeSearchText),
-    ...String(groupAliases[idol.group] || "").split(" ").filter(Boolean).map(alias => PREFIX_ONLY + normalizeSearchText(alias))
+    ...aliasesOf(idol.group).map(alias => PREFIX_ONLY + normalizeSearchText(alias))
   ],
   // 表記ゆれ用（メンバー名・グループの別表記）
   looseName: [idol.japaneseName, idol.japaneseSearchName].filter(Boolean).map(looseSearchText),
-  looseGroup: [idol.group, ...String(groupAliases[idol.group] || "").split(" ").filter(Boolean)].map(looseSearchText)
-}]));
+  looseGroup: [idol.group, ...aliasesOf(idol.group)].map(looseSearchText)
+});
+function searchTextFor(idolId) {
+  let text = candidateSearchTextById.get(idolId);
+  if (!text) { text = buildSearchText(idolById.get(idolId)); candidateSearchTextById.set(idolId, text); }
+  return text;
+}
 
 /** 検索の当てはまり具合：0 名前の先頭一致／1 名前の部分一致／2 グループなど／-1 当てはまらない */
 function searchRank(idolId, query) {
   if (!query) return 0;
-  const text = candidateSearchTextById.get(idolId);
+  const text = searchTextFor(idolId);
   if (text.name.some(v => v.startsWith(query))) return 0;
   if (text.name.some(v => v.includes(query))) return 1;
   if (text.other.some(v => v.startsWith(PREFIX_ONLY) ? v.slice(1).startsWith(query) : v.includes(query))) return 2;
@@ -1794,6 +1805,7 @@ idols.forEach(idol => {
   idol.popularitySources = sourceRanks;
 });
 
+const jaCollator = new Intl.Collator("ja");
 const rankedIdolByPerson = new Map();
 idols.filter(idol => idol.popularityScore > 0).forEach(idol => {
   const current = rankedIdolByPerson.get(idol.personKey);
@@ -1803,7 +1815,7 @@ idols.filter(idol => idol.popularityScore > 0).forEach(idol => {
 });
 const rankedIdols = [...rankedIdolByPerson.values()]
   .sort((a, b) => b.popularityScore - a.popularityScore ||
-    a.japaneseName.localeCompare(b.japaneseName, "ja"));
+    jaCollator.compare(a.japaneseName, b.japaneseName));
 
 const rankedIdolsByGeneration = new Map();
 rankedIdols.forEach(idol => {
