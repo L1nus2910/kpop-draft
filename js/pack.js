@@ -1,0 +1,303 @@
+// パック開封：種類（事務所・世代）と枚数を選んで、ランダムなメンバーのパックを開ける。
+// 引いた人は図鑑（この端末のブラウザ）に集まる。人気の星や点数・レア度は出さない。
+import { tr } from "./i18n.js";
+import { idols, agencyFilterName, shortAgencyName } from "./data.js";
+import { esc, icon, memberName, valueLabel, groupHue, reducedMotion } from "./ui.js";
+
+export const PACK_MAX = 10;
+const SITE = "https://kdraft.pages.dev/";
+const ZUKAN_KEY = "kdraftZukan";
+const jaCompare = new Intl.Collator("ja").compare;
+const P = { size: 5, agency: "", generation: "", cards: [], fresh: new Set(), flipped: new Set(), dealing: false, daily: false, screen: "pack", resetArmed: false };
+let view = null;
+
+// ------------------------------------------------------------ 図鑑（この端末に保存）
+let zukan = null;
+function loadZukan() {
+  if (zukan) return zukan;
+  try { zukan = JSON.parse(localStorage.getItem(ZUKAN_KEY) || "{}") || {}; } catch { zukan = {}; }
+  return zukan;
+}
+function saveZukan() { try { localStorage.setItem(ZUKAN_KEY, JSON.stringify(zukan)); } catch { /* 保存できない環境でも遊べる */ } }
+
+// ------------------------------------------------------------ 候補（同じ人は1人として数える）
+let peopleCache = null;
+function people() {
+  if (peopleCache) return peopleCache;
+  const map = new Map();
+  idols.forEach(idol => { const list = map.get(idol.personKey) || []; list.push(idol); map.set(idol.personKey, list); });
+  peopleCache = [...map.entries()].map(([key, list]) => ({ key, list }));
+  return peopleCache;
+}
+const matches = idol => (!P.agency || agencyFilterName(idol.agency) === P.agency) && (!P.generation || idol.generation === P.generation);
+function pool() {
+  return people().map(p => ({ key: p.key, list: p.list.filter(matches) })).filter(p => p.list.length);
+}
+
+let optionsCache = null;
+function options() {
+  if (optionsCache) return optionsCache;
+  const count = key => {
+    const map = new Map();
+    idols.forEach(idol => { const v = key(idol); if (v && v !== "未確認") map.set(v, (map.get(v) || 0) + 1); });
+    return [...map.entries()];
+  };
+  optionsCache = {
+    agencies: count(i => agencyFilterName(i.agency)).sort((a, b) => b[1] - a[1] || jaCompare(a[0], b[0])),
+    generations: count(i => i.generation).sort((a, b) => jaCompare(a[0], b[0]))
+  };
+  return optionsCache;
+}
+
+const pick = list => list[Math.floor(Math.random() * list.length)];
+function draw() {
+  const list = pool();
+  const size = Math.min(P.size, list.length);
+  for (let i = 0; i < size; i += 1) {
+    const j = i + Math.floor(Math.random() * (list.length - i));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list.slice(0, size).map(p => pick(p.list));
+}
+
+/** 今日の1枚：日本時間の日付で決まる（同じ日はみんな同じ人） */
+function dailyCard() {
+  const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  let h = 2166136261;
+  for (const ch of day) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  const list = people();
+  return list[h % list.length].list[0];
+}
+
+const packName = () => {
+  const parts = [P.agency ? (shortAgencyName(P.agency) || P.agency) : "", P.generation ? valueLabel(P.generation) : ""].filter(Boolean);
+  return parts.length ? parts.join(" × ") : tr("全員");
+};
+
+// ------------------------------------------------------------ 表示部品
+const chip = (kind, value, text, on) => `<button type="button" class="pack-chip" data-pack="${kind}" data-value="${esc(value)}" aria-pressed="${on}">${esc(text)}</button>`;
+
+function wall() {
+  // 背景を流れるカード（1度だけ作る・人気とは無関係のランダム）
+  const sample = Array.from({ length: 12 }, () => pick(people()).list[0]);
+  const row = sample.map(idol => `<span class="pw-card" style="--h:${groupHue(idol.group)}"><b>${esc(Array.from(memberName(idol))[0] || "")}</b><i>${esc(idol.group)}</i></span>`).join("");
+  return `<div class="pack-wall" aria-hidden="true"><div class="pw-row">${row}${row}</div><div class="pw-row is-reverse">${row}${row}</div></div>`;
+}
+let wallHtml = "";
+
+function cardHTML(idol, index) {
+  const flipped = P.flipped.has(index);
+  const total = idols.length;
+  const isNew = P.fresh.has(index);
+  const meta = [shortAgencyName(agencyFilterName(idol.agency)), valueLabel(idol.generation), idol.nationality && idol.nationality !== "未公表" ? valueLabel(idol.nationality) : ""].filter(Boolean);
+  return `<button type="button" class="pcard ${flipped ? "is-flipped" : ""}" data-pack="flip" data-index="${index}" style="--h:${groupHue(idol.group)};--i:${index}" aria-label="${flipped ? esc(`${memberName(idol)}（${idol.group}）`) : tr("{n}枚目をめくる", { n: index + 1 })}">
+    <span class="pcard-inner">
+      <span class="pcard-back" aria-hidden="true"><span>KDraft</span></span>
+      <span class="pcard-front">
+        <span class="pcard-head"><strong>${esc(memberName(idol))}</strong>${isNew ? `<em>NEW</em>` : ""}</span>
+        <span class="pcard-art"><b>${esc(Array.from(memberName(idol))[0] || "")}</b><i>${esc(idol.group)}</i></span>
+        <span class="pcard-info"><span>${esc(idol.group)}</span><small>${esc(meta.join("・"))}</small></span>
+        <span class="pcard-foot"><span>KDraft</span><span>No.${esc(idol.id)} / ${total}</span></span>
+      </span>
+    </span>
+  </button>`;
+}
+
+function progress() {
+  const z = loadZukan();
+  const total = people().length;
+  const got = people().filter(p => z[p.key]).length;
+  return { got, total };
+}
+
+function shareUrl() {
+  const names = P.cards.map(idol => `${memberName(idol)}（${idol.group}）`).join("・");
+  const text = `${tr("KDraftのパックを開けたら…")}\n${names}\n#KDraft`;
+  return `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(`${SITE}#/pack`)}`;
+}
+
+// ------------------------------------------------------------ 画面
+function renderPackScreen() {
+  const opts = options();
+  const available = pool().length;
+  const max = Math.max(1, Math.min(PACK_MAX, available));
+  if (P.size > max) P.size = max;
+  const { got, total } = progress();
+  const topAgencies = opts.agencies.slice(0, 8);
+  const inTop = !P.agency || topAgencies.some(([v]) => v === P.agency);
+  wallHtml ||= wall();
+  return `
+    <div class="pack-top">
+      <a class="back-link" href="#/">${tr("ホームへ戻る")}</a>
+      <button type="button" class="pack-zukan-btn" data-pack="zukan">${icon("pack")}${tr("図鑑")}<b>${got}</b>/ ${total}</button>
+    </div>
+    <h1 class="pack-title">${tr("パック開封")}</h1>
+    <p class="pack-lead">${tr("パックを開けると、ランダムなメンバーがカードで出てきます。何回でも無料。")}</p>
+
+    <div class="pack-chips" role="group" aria-label="${tr("事務所")}">
+      ${chip("agency", "", tr("全員"), !P.agency)}
+      ${topAgencies.map(([v]) => chip("agency", v, shortAgencyName(v) || v, P.agency === v)).join("")}
+      <select class="pack-chip-select ${inTop ? "" : "is-on"}" data-pack="agency-select" aria-label="${tr("ほかの事務所")}">
+        <option value="">${tr("ほかの事務所")}</option>
+        ${opts.agencies.slice(8).map(([v, n]) => `<option value="${esc(v)}" ${P.agency === v ? "selected" : ""}>${esc(shortAgencyName(v) || v)}（${n}）</option>`).join("")}
+      </select>
+    </div>
+    <div class="pack-chips is-sub" role="group" aria-label="${tr("世代")}">
+      ${chip("generation", "", tr("すべての世代"), !P.generation)}
+      ${opts.generations.map(([v]) => chip("generation", v, valueLabel(v), P.generation === v)).join("")}
+    </div>
+
+    <div class="pack-size-row"><span>${tr("枚数")}</span>
+      <div class="pack-size" role="group" aria-label="${tr("枚数")}">
+      <button type="button" data-pack="size" data-step="-1" aria-label="${tr("減らす")}" ${P.size <= 1 ? "disabled" : ""}>−</button>
+      <output aria-live="polite">${P.size}<small>${tr("枚")}</small></output>
+      <button type="button" data-pack="size" data-step="1" aria-label="${tr("増やす")}" ${P.size >= max ? "disabled" : ""}>＋</button>
+    </div>
+    </div>
+
+    <div class="pack-stage">
+      ${wallHtml}
+      <div class="pack-foil" aria-hidden="true">
+        <span class="pack-foil-top"></span>
+        <span class="pack-foil-logo">${icon("pack")}</span>
+        <strong>KDraft</strong>
+        <small>${esc(packName())} PACK</small>
+        <b>${P.size}<em>${tr("枚入り")}</em></b>
+      </div>
+    </div>
+    <p class="pack-count">${tr("{name}パック", { name: esc(packName()) })}<span>・${tr("出る人 {n}人", { n: available })}</span></p>
+
+    <p class="pack-note">${tr("同じ人は1パックに1回だけ出ます。")}</p>
+
+    <div class="pack-bar">
+      <button type="button" class="btn btn-primary btn-lg" data-pack="open" ${available ? "" : "disabled"}>${tr("{n}枚パックを開ける", { n: P.size })}</button>
+      <button type="button" class="btn btn-secondary btn-lg" data-pack="daily">${tr("今日の1枚")}</button>
+    </div>`;
+}
+
+function renderResult() {
+  const allOpen = P.flipped.size === P.cards.length;
+  return `
+    <div class="pack-result" aria-live="polite">
+      <div class="pack-result-head">
+        <div><span class="eyebrow">${P.daily ? tr("今日の1枚") : `${esc(packName())} PACK`}</span><h2>${allOpen ? (P.cards.length > 1 ? tr("チーム完成") : tr("このメンバーが出ました")) : tr("カードをタップしてめくろう")}</h2></div>
+        ${allOpen ? "" : `<button type="button" class="btn btn-secondary btn-sm" data-pack="flip-all">${tr("全部めくる")}</button>`}
+      </div>
+      <div class="pack-grid ${P.cards.length === 1 ? "is-single" : ""} ${P.dealing ? "is-dealing" : ""}">${P.cards.map(cardHTML).join("")}</div>
+      <div class="pack-bar">
+        <button type="button" class="btn btn-primary btn-lg" data-pack="${P.daily ? "back" : "open"}">${P.daily ? tr("パックを開ける") : tr("もう1回")}</button>
+        <a class="btn btn-secondary btn-lg pack-share" href="${esc(shareUrl())}" target="_blank" rel="noopener">${tr("Xでシェア")}</a>
+      </div>
+      <p class="pack-back"><button type="button" class="btn btn-ghost btn-sm" data-pack="back">${tr("パックの種類を変える")}</button></p>
+    </div>`;
+}
+
+function renderZukan() {
+  const z = loadZukan();
+  const { got, total } = progress();
+  const byGroup = new Map();
+  people().forEach(p => {
+    const idol = p.list[0];
+    const list = byGroup.get(idol.group) || [];
+    list.push({ idol, got: Boolean(z[p.key]) });
+    byGroup.set(idol.group, list);
+  });
+  const rows = [...byGroup.entries()].map(([group, list]) => {
+    const have = list.filter(x => x.got).length;
+    return `<li class="zk-group ${have === list.length ? "is-complete" : ""}" style="--h:${groupHue(group)}">
+      <div class="zk-head"><strong>${esc(group)}</strong><span>${have} / ${list.length}</span></div>
+      <div class="zk-members">${list.map(x => x.got ? `<span class="zk-m is-got">${esc(memberName(x.idol))}</span>` : `<span class="zk-m">？？？</span>`).join("")}</div>
+    </li>`;
+  }).join("");
+  return `
+    <div class="pack-top">
+      <button type="button" class="back-link" data-pack="back">${tr("パック開封へ戻る")}</button>
+    </div>
+    <h1 class="pack-title">${tr("図鑑")}</h1>
+    <div class="zk-progress"><div><b>${got}</b> / ${total}${tr("人")}</div><span class="zk-bar"><i style="width:${total ? (got / total) * 100 : 0}%"></i></span></div>
+    <p class="pack-note">${tr("引いたメンバーはこの端末のブラウザに記録されます。複数のグループにいる人は、最初のグループに並びます。")}</p>
+    <ul class="zk-list">${rows}</ul>
+    <p class="pack-back"><button type="button" class="btn btn-ghost btn-sm" data-pack="reset-zukan">${P.resetArmed ? tr("もう一度押すと図鑑を消します") : tr("図鑑をリセット")}</button></p>`;
+}
+
+function render() {
+  if (!view) return;
+  view.innerHTML = P.screen === "zukan" ? renderZukan() : P.cards.length ? renderResult() : renderPackScreen();
+}
+
+// ------------------------------------------------------------ 操作
+function record(cards) {
+  const z = loadZukan();
+  P.fresh = new Set();
+  cards.forEach((idol, i) => {
+    if (!z[idol.personKey]) P.fresh.add(i);
+    z[idol.personKey] = (z[idol.personKey] || 0) + 1;
+  });
+  saveZukan();
+}
+
+function show(cards, daily) {
+  P.cards = cards;
+  P.daily = daily;
+  record(cards);
+  P.flipped = new Set();
+  P.dealing = !reducedMotion();
+  render();
+  window.scrollTo({ top: 0, behavior: "auto" });
+  if (P.dealing) setTimeout(() => { P.dealing = false; view.querySelector(".pack-grid")?.classList.remove("is-dealing"); }, 600 + cards.length * 60);
+}
+
+function open() {
+  const foil = view.querySelector(".pack-foil");
+  if (foil && !reducedMotion()) {
+    if (foil.classList.contains("is-tearing")) return;
+    foil.classList.add("is-tearing");
+    setTimeout(() => show(draw(), false), 420);
+  } else show(draw(), false);
+}
+
+function flip(index) {
+  if (P.flipped.has(index)) return;
+  P.flipped.add(index);
+  const card = view.querySelector(`.pcard[data-index="${index}"]`);
+  if (!card) return;
+  card.classList.add("is-flipped");
+  const idol = P.cards[index];
+  card.setAttribute("aria-label", `${memberName(idol)}（${idol.group}）`);
+  if (P.flipped.size === P.cards.length) setTimeout(render, reducedMotion() ? 0 : 650);
+}
+
+function onClick(event) {
+  const target = event.target.closest("[data-pack]");
+  if (!target || !view.contains(target)) return;
+  const action = target.dataset.pack;
+  if (action !== "reset-zukan") P.resetArmed = false;
+  if (action === "size") { P.size += Number(target.dataset.step); render(); }
+  else if (action === "agency") { P.agency = target.dataset.value; render(); }
+  else if (action === "generation") { P.generation = target.dataset.value; render(); }
+  else if (action === "open") open();
+  else if (action === "daily") show([dailyCard()], true);
+  else if (action === "flip") flip(Number(target.dataset.index));
+  else if (action === "flip-all") P.cards.forEach((_, i) => setTimeout(() => flip(i), reducedMotion() ? 0 : i * 90));
+  else if (action === "back") { P.cards = []; P.screen = "pack"; render(); window.scrollTo({ top: 0 }); }
+  else if (action === "zukan") { P.screen = "zukan"; render(); window.scrollTo({ top: 0 }); }
+  else if (action === "reset-zukan") {
+    if (!P.resetArmed) { P.resetArmed = true; render(); return; }
+    zukan = {}; saveZukan(); P.resetArmed = false; render();
+  }
+}
+
+function onChange(event) {
+  const target = event.target.closest("[data-pack]");
+  if (target?.dataset.pack === "agency-select") { P.agency = target.value; render(); }
+}
+
+export function renderPack(el) {
+  view = el;
+  if (!el.dataset.bound) {
+    el.dataset.bound = "1";
+    el.addEventListener("click", onClick);
+    el.addEventListener("change", onChange);
+  }
+  render();
+}
