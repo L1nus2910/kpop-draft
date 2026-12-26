@@ -416,10 +416,11 @@ const groups = [
     members: [["Keena", "韓国"], ["Chanelle Moon", "米国"], ["Yewon", "韓国"], ["Hana", "韓国"], ["Athena", "スウェーデン"]]
   },
   {
+    // NewJeans は契約や活動の状況にかかわらず、デビュー時の5人で表示する（運営の方針）
     name: "NewJeans",
     generation: "4世代",
     activity: "活動休止",
-    members: [["Minji", "韓国"], ["Hanni", "オーストラリア"], ["Haerin", "韓国"], ["Hyein", "韓国"]]
+    members: [["Minji", "韓国"], ["Hanni", "オーストラリア"], ["Danielle", "オーストラリア"], ["Haerin", "韓国"], ["Hyein", "韓国"]]
   },
   {
     name: "fromis_9",
