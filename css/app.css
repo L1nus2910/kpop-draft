@@ -1692,8 +1692,8 @@ button.back-link { font: inherit; font-weight: 700; font-size: var(--fs-base); c
 @keyframes pcard-shine { to { transform: translateX(120%); } }
 .pcard-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-1); padding: var(--sp-1) var(--sp-1) 0; min-width: 0; }
 .pcard-head > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-sm); font-weight: 700; color: var(--ink-2); }
-.pcard-head em { flex: none; padding: var(--sp-half) var(--sp-2); border-radius: var(--r-xs); background: var(--accent); color: #fff; font-style: normal; font-size: var(--fs-xs); font-weight: 800; letter-spacing: 0.06em; }
-.pcard-art { display: grid; place-items: center; min-height: 0; padding: var(--sp-3); border-radius: var(--r-sm); background: #fff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06); text-align: center; }
+.pcard-new { flex: none; padding: var(--sp-half) var(--sp-2); border-radius: var(--r-xs); background: var(--accent); color: #fff; font-style: normal; font-size: var(--fs-xs); font-weight: 800; letter-spacing: 0.06em; }
+.pcard-art { position: relative; display: grid; place-items: center; min-height: 0; padding: var(--sp-3); border-radius: var(--r-sm); background: #fff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06); text-align: center; }
 .pcard-art strong { color: #111; font-size: clamp(18px, 4.6vw, 30px); font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .pcard-info { display: grid; gap: var(--sp-half); padding: 0 var(--sp-1); text-align: left; min-width: 0; }
 .pcard-info small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-xs); color: var(--muted); }
@@ -1701,7 +1701,6 @@ button.back-link { font: inherit; font-weight: 700; font-size: var(--fs-base); c
 .is-single .pcard-head > span { font-size: var(--fs-base); }
 .is-single .pcard-art strong { font-size: clamp(28px, 7vw, 40px); }
 .is-single .pcard-info small { font-size: var(--fs-sm); }
-.pack-grid.is-dealing .pcard { animation: pcard-deal 0.45s var(--ease-out) both; animation-delay: calc(var(--i) * 60ms); }
 @keyframes pcard-deal { from { opacity: 0; transform: translateY(32px) scale(0.92); } }
 
 /* 図鑑 */
@@ -1817,27 +1816,37 @@ button.back-link { font: inherit; font-weight: 700; font-size: var(--fs-base); c
 /* 事務所のボタンは6つなので、全部見えるように折り返す */
 .pack-chips:not(.is-sub) { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
 
-/* アイドルガチャ → その場で人気投票 */
-.gacha-vote { margin-top: var(--sp-6); padding: var(--sp-5); background: #fff; border-radius: var(--r-lg); box-shadow: var(--sh-2); }
-.gv-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-1) var(--sp-3); margin-bottom: var(--sp-3); }
-.gv-head h3 { margin: 0; font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.01em; }
-.gv-left { font-size: var(--fs-sm); font-weight: 700; color: var(--accent); }
-.gv-error { margin: 0 0 var(--sp-2); font-size: var(--fs-sm); color: var(--danger); }
-.gv-list { margin: 0; padding: 0; list-style: none; display: grid; }
-.gv-row { display: flex; align-items: center; gap: var(--sp-2); min-height: 56px; padding: var(--sp-2) 0; }
-.gv-row + .gv-row { border-top: 1px solid var(--hair); }
-.gv-name { flex: 1; min-width: 0; display: grid; }
-.gv-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-body); font-weight: 800; }
-.gv-name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-xs); color: var(--muted); }
-.gv-btn { flex: none; display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--tap); padding: 0 var(--sp-4); border: 0; border-radius: var(--r-pill); background: var(--accent); color: #fff; font: inherit; font-size: var(--fs-base); font-weight: 700; cursor: pointer; transition: background-color var(--dur-1) var(--ease), transform var(--dur-1) var(--ease); }
-.gv-btn .icon { width: 16px; height: 16px; }
-.gv-btn:hover:not(:disabled) { background: var(--accent-ink); }
-.gv-btn:active:not(:disabled) { transform: scale(0.95); }
-.gv-btn:disabled { background: var(--bg-2); color: var(--faint); cursor: not-allowed; }
-.gv-btn.is-pop .icon { animation: gv-pop 0.4s var(--ease-out); }
-@keyframes gv-pop { 40% { transform: scale(1.5); } }
-.gv-done { flex: none; padding: 0 var(--sp-2); min-height: var(--tap); border: 0; background: none; font: inherit; font-size: var(--fs-sm); font-weight: 700; color: var(--accent); cursor: pointer; }
-.gv-done span { margin-left: var(--sp-half); }
-.gv-more { display: inline-flex; gap: var(--sp-1); margin-top: var(--sp-3); font-size: var(--fs-base); font-weight: 700; color: var(--accent); text-decoration: none; }
-@media (max-width: 599px) { .gv-done { padding: 0; font-size: var(--fs-xs); } .gv-btn { padding: 0 var(--sp-3); } }
-@media (prefers-reduced-motion: reduce) { .gv-btn.is-pop .icon { animation: none; } }
+/* アイドルガチャ → その場で人気投票（カード右上の♡） */
+.pcard-slot { position: relative; min-width: 0; }
+.pcard-slot > .pcard { width: 100%; }
+.pack-grid.is-dealing .pcard-slot { animation: pcard-deal 0.45s var(--ease-out) both; animation-delay: calc(var(--i) * 60ms); }
+.pack-grid.is-dealing .pcard { animation: none; }
+.pcard-vote {
+  position: absolute; top: var(--sp-1); right: var(--sp-1); z-index: 2;
+  display: inline-flex; align-items: center; gap: var(--sp-half); min-height: 32px; padding: 0 var(--sp-2);
+  border: 0; border-radius: var(--r-pill); background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(216, 27, 96, 0.35);
+  font: inherit; font-size: var(--fs-xs); font-weight: 800; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  opacity: 0; transform: scale(0.6); pointer-events: none;
+  transition: opacity var(--dur-2) var(--ease), transform var(--dur-2) var(--ease-out), background-color var(--dur-1) var(--ease);
+}
+.pcard-new { position: absolute; top: var(--sp-1); left: var(--sp-1); }
+/* 指でも押しやすいように当たり判定を広げる */
+.pcard-vote::before { content: ""; position: absolute; inset: -6px; }
+.pcard-slot.is-open .pcard-vote { opacity: 1; transform: none; pointer-events: auto; transition-delay: 0.45s, 0.45s, 0s; }
+.pcard-vote .icon { width: 14px; height: 14px; }
+.pcard-vote:hover:not(:disabled) { background: var(--accent-ink); }
+.pcard-vote:active:not(:disabled) { transform: scale(0.92); }
+.pcard-vote.is-on { background: #fff; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent), 0 2px 8px rgba(0, 0, 0, 0.12); }
+.pcard-vote.is-on .icon path { fill: currentColor; }
+.pcard-vote:disabled:not(.is-on) { background: var(--bg-2); color: var(--faint); box-shadow: none; cursor: not-allowed; }
+.pcard-vote.is-pop .icon { animation: gv-pop 0.4s var(--ease-out); }
+@keyframes gv-pop { 40% { transform: scale(1.6); } }
+.pcard-slot.is-open .pcard-head { padding-right: calc(var(--sp-12) + var(--sp-2)); }
+.is-single .pcard-vote { top: var(--sp-2); right: var(--sp-2); min-height: var(--tap); padding: 0 var(--sp-3); font-size: var(--fs-sm); }
+.is-single .pcard-vote .icon { width: 16px; height: 16px; }
+.is-single .pcard-slot.is-open .pcard-head { padding-right: calc(var(--sp-16) + var(--sp-4)); }
+.gv-status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); margin: calc(var(--sp-3) * -1) 0 var(--sp-4); font-size: var(--fs-sm); font-weight: 700; color: var(--accent); }
+.gv-more { display: inline-flex; align-items: center; gap: var(--sp-half); min-height: 32px; padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: var(--ink-2); cursor: pointer; }
+.gv-more:hover { color: var(--accent); }
+.gv-error { margin: calc(var(--sp-2) * -1) 0 var(--sp-3); font-size: var(--fs-sm); color: var(--danger); }
+@media (prefers-reduced-motion: reduce) { .pcard-vote, .pcard-slot.is-open .pcard-vote { transition: none; } .pcard-vote.is-pop .icon, .pack-grid.is-dealing .pcard-slot { animation: none; } }
