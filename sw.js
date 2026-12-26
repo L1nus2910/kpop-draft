@@ -11,7 +11,7 @@ const ASSET_CACHE = `${SW_VERSION}-assets`;
 const SDK_CACHE = `${SW_VERSION}-sdk`;
 const SCOPE = new URL(self.registration.scope);
 const INDEX_URL = new URL("./", SCOPE).href;
-const NETWORK_TIMEOUT_MS = 3500;
+const NETWORK_TIMEOUT_MS = 1500;
 
 const CORE_ASSETS = [
   "manifest.webmanifest",

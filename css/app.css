@@ -1608,11 +1608,11 @@ button.back-link { font: inherit; font-weight: 700; font-size: var(--fs-base); c
 .pack-chips { display: flex; gap: var(--sp-2); overflow-x: auto; scrollbar-width: none; margin-inline: calc(50% - 50vw); padding: var(--sp-1) calc(50vw - 50%); }
 .pack-chips::-webkit-scrollbar { display: none; }
 .pack-chips.is-sub { margin-top: var(--sp-1); }
-.pack-chip, .pack-chip-select { flex: none; min-height: var(--ctl-sm); padding: 0 var(--sp-4); border: 1px solid var(--line); border-radius: var(--r-pill); background: #fff; font: inherit; font-size: var(--fs-md); font-weight: 600; color: var(--ink-2); cursor: pointer; transition: background-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease); }
-.pack-chip[aria-pressed="true"], .pack-chip-select.is-on { color: #fff; background: var(--ink); border-color: var(--ink); }
+.pack-chip { flex: none; min-height: var(--ctl-sm); padding: 0 var(--sp-4); border: 1px solid var(--line); border-radius: var(--r-pill); background: #fff; font: inherit; font-size: var(--fs-md); font-weight: 600; color: var(--ink-2); cursor: pointer; transition: background-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease); }
+.pack-chip[aria-pressed="true"] { color: #fff; background: var(--ink); border-color: var(--ink); }
 .pack-chips.is-sub .pack-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
-.pack-chip-select { appearance: none; -webkit-appearance: none; padding-right: var(--sp-6); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23888' stroke-width='1.6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
-@media (pointer: coarse) { .pack-chip, .pack-chip-select, .pack-zukan-btn { min-height: var(--tap); } }
+
+@media (pointer: coarse) { .pack-chip, .pack-zukan-btn { min-height: var(--tap); } }
 
 /* 舞台：流れるカードの壁と、銀色のパック */
 .pack-stage { position: relative; display: grid; place-items: center; margin: var(--sp-6) calc(50% - 50vw) 0; padding: var(--sp-6) 0; overflow: hidden; }
@@ -1732,7 +1732,6 @@ button.back-link { font: inherit; font-weight: 700; font-size: var(--fs-base); c
 .pack-promo:hover .pack-promo-cards i:nth-child(1) { transform: rotate(-22deg) translateX(-26px); }
 .pack-promo:hover .pack-promo-cards i:nth-child(3) { transform: rotate(14deg) translateX(18px); }
 .pack-promo-cards i:nth-child(3) { transform: rotate(10deg) translateX(14px); }
-
 
 @media (max-width: 599px) {
   .pack-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
