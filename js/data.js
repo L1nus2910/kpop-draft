@@ -42,7 +42,7 @@ const groups = [
   {
     name: "I.O.I",
     generation: "3世代",
-    activity: "活動終了",
+    activity: "活動中",
     members: [
       ["Somi", "カナダ"], ["Sejeong", "韓国"], ["Chungha", "韓国"],
       ["Yoojung", "韓国"], ["Doyeon", "韓国"], ["Yeonjung", "韓国"],
@@ -203,7 +203,7 @@ const groups = [
     name: "Kep1er",
     generation: "4世代",
     activity: "活動中",
-    members: [["Yujin", "韓国"], ["Xiaoting", "中国"], ["Chaehyun", "韓国"], ["Dayeon", "韓国"], ["Hikaru", "日本"], ["Bahiyyih", "韓国"], ["Youngeun", "韓国"]]
+    members: [["Yujin", "韓国"], ["Xiaoting", "中国"], ["Chaehyun", "韓国"], ["Dayeon", "韓国"], ["Hikaru", "日本"], ["Bahiyyih", "韓国"]]
   },
   {
     name: "NiziU",
@@ -299,7 +299,7 @@ const groups = [
     name: "AtHeart",
     generation: "5世代",
     activity: "活動中",
-    members: [["Michi", "未公表"], ["Seohyeon", "未公表"], ["Aurora", "未公表"], ["Katelyn", "未公表"], ["Bome", "未公表"], ["Arin", "未公表"], ["Nahyun", "未公表"]]
+    members: [["Michi", "米国"], ["Seohyeon", "韓国"], ["Katelyn", "フィリピン"], ["Bome", "韓国"], ["Arin", "韓国"], ["Nahyun", "韓国"]]
   },
   {
     name: "ifeye",
@@ -311,19 +311,25 @@ const groups = [
     name: "TUIDE",
     generation: "5世代",
     activity: "活動中",
-    members: [["Seohee", "未公表"], ["Seoyeon", "未公表"], ["Elena", "未公表"], ["Jia", "未公表"], ["Saki", "未公表"], ["Seah", "未公表"], ["Yi Hani", "未公表"]]
+    members: [["Seohee", "韓国"], ["Seoyeon", "韓国"], ["Elena", "米国"], ["Jia", "韓国・米国"], ["Saki", "日本"], ["Seah", "韓国"], ["Yi Hani", "韓国・英国"]]
   },
   {
     name: "UNCHILD",
     generation: "5世代",
     activity: "活動中",
-    members: [["Yeeun", "未公表"], ["Heekie", "未公表"], ["Tina", "未公表"], ["Ako", "未公表"], ["Evon", "未公表"], ["Haeun", "未公表"]]
+    members: [["Yeeun", "韓国"], ["Heekie", "韓国"], ["Tina", "中国"], ["Ako", "日本"], ["Evon", "韓国"], ["Haeun", "韓国"]]
   },
   {
     name: "Heart of Woman",
     generation: "5世代",
     activity: "活動中",
-    members: [["Jihyun", "未公表"], ["Chaei", "未公表"], ["Ayne", "未公表"], ["Liri", "未公表"], ["Liuyin", "未公表"]]
+    members: [["Jihyun", "韓国"], ["Chaei", "韓国"], ["Ayne", "韓国"], ["Liri", "韓国"], ["Liuyin", "イタリア"]]
+  },
+  {
+    name: "OURBIRTHDAY",
+    generation: "5世代",
+    activity: "活動中",
+    members: [["Cho Hyejin", "韓国"], ["Baby", "台湾"], ["Achiraya", "タイ"], ["Kuk Chorok", "韓国"], ["Shin Hyewon", "韓国"], ["U", "日本"], ["Kilala", "日本"]]
   },
   {
     name: "2NE1",
@@ -413,7 +419,7 @@ const groups = [
     name: "NewJeans",
     generation: "4世代",
     activity: "活動休止",
-    members: [["Minji", "韓国"], ["Hanni", "オーストラリア"], ["Danielle", "オーストラリア"], ["Haerin", "韓国"], ["Hyein", "韓国"]]
+    members: [["Minji", "韓国"], ["Hanni", "オーストラリア"], ["Haerin", "韓国"], ["Hyein", "韓国"]]
   },
   {
     name: "fromis_9",
@@ -627,6 +633,13 @@ const japaneseNameOverrides = Object.fromEntries(
 );
 
 Object.assign(japaneseNameOverrides, {
+  "cho hyejin": "チョ・ヘジン",
+  "kuk chorok": "クク・チョロク",
+  "shin hyewon": "シン・ヘウォン",
+  "u": "ユウ",
+  "baby": "ベイビー",
+  "achiraya": "アチラヤ",
+  "kilala": "キララ",
   "juun": "ジュウン",
   "a-na": "エイナ",
   "sakura": "サクラ",
@@ -737,6 +750,7 @@ function toJapaneseMemberName(name) {
 }
 
 const koreanNameOverrides = {
+  "cho hyejin": "조혜진", "kuk chorok": "국초록", "shin hyewon": "신혜원", u: "유", baby: "베이비", achiraya: "아치라야", kilala: "키라라",
   taeyeon: "태연", hyoyeon: "효연", yuri: "유리", yoona: "윤아", seohyun: "서현",
   jessica: "제시카", sunny: "써니", tiffany: "티파니", sooyoung: "수영",
   jisoo: "지수", jennie: "제니", "rosé": "로제", rose: "로제", lisa: "리사",
@@ -879,7 +893,7 @@ const agencyByGroup = {
   BLACKPINK: "YG Entertainment",
   TWICE: "JYP Entertainment",
   "Red Velvet": "SM Entertainment",
-  "I.O.I": "CJ ENM（プロジェクト）",
+  "I.O.I": "Swing Entertainment",
   ITZY: "JYP Entertainment",
   aespa: "SM Entertainment",
   IVE: "STARSHIP Entertainment",
@@ -968,7 +982,9 @@ const agencyByGroup = {
   "ME:I": "LAPONE GIRLS",
   "IS:SUE": "LAPONE GIRLS",
   HITGS: "H MUSIC Entertainment",
-  "A2O LITE": "A2O Entertainment"
+  "A2O LITE": "A2O Entertainment",
+  "Heart of Woman": "Blue Brown Records",
+  OURBIRTHDAY: "INNIT Entertainment（JYP傘下）"
 };
 
 const sharedPersonMemberships = [
@@ -1031,6 +1047,8 @@ const agencyShortLabels = {
   "SOURCE MUSIC": "SOURCE",
   "OFF THE RECORD（プロジェクト）": "OTR",
   "CJ ENM（プロジェクト）": "CJ ENM",
+  "INNIT Entertainment（JYP傘下）": "INNIT",
+  "Blue Brown Records": "Blue Brown",
   "BELIFT LAB": "BELIFT",
   "Choi Creative Lab": "CCL",
   "Dreamcatcher Company": "DC Co.",
@@ -1049,6 +1067,7 @@ const agencyParentDisplayNames = {
   "SOURCE MUSIC": "HYBE",
   "PLEDIS Entertainment": "HYBE",
   "ABD（HYBE傘下）": "HYBE",
+  "INNIT Entertainment（JYP傘下）": "JYP Entertainment",
   WAKEONE: "CJ ENM",
   "CJ ENM（プロジェクト）": "CJ ENM",
   "OFF THE RECORD（プロジェクト）": "CJ ENM",
@@ -1113,6 +1132,7 @@ const groupAliases = {
   "TUIDE": "トゥイード 튜이드",
   "UNCHILD": "アンチャイルド 언차일드",
   "Heart of Woman": "ハートオブウーマン 하트오브우먼",
+  "OURBIRTHDAY": "アワーバースデー アワバースデー アワーバースデイ 아워벌스데이 아워버스데이 OBD",
   "2NE1": "トゥエニーワン 투애니원",
   "Wonder Girls": "ワンダーガールズ 원더걸스",
   "SISTAR": "シスター 씨스타",
@@ -1306,8 +1326,59 @@ const popularityRankingSources = [
     topN: 30,
     snapshots: [
       {
-        period: "2026-09",
+        period: "2026-12",
         weight: 0.21,
+        ranks: [
+          ["RESCENE", "Woni", 1], ["IVE", "Wonyoung", 2], ["RESCENE", "Minami", 3],
+          ["aespa", "Karina", 4], ["RESCENE", "Liv", 5], ["ILLIT", "Wonhee", 6],
+          ["aespa", "Winter", 7], ["RESCENE", "Zena", 8], ["BLACKPINK", "Jennie", 9],
+          ["Girls' Generation", "Taeyeon", 10], ["IVE", "Yujin", 11], ["ITZY", "Yuna", 12],
+          ["ITZY", "Chaeryeong", 13], ["ILLIT", "Minju", 14], ["BLACKPINK", "Jisoo", 15],
+          ["RESCENE", "May", 16], ["IVE", "Liz", 17], ["TWICE", "Jeongyeon", 18],
+          ["BLACKPINK", "Rosé", 19], ["ILLIT", "Moka", 20], ["Girls' Generation", "Yoona", 21],
+          ["Red Velvet", "Joy", 22], ["NMIXX", "Sullyoon", 23], ["TWICE", "Dahyun", 24],
+          ["Girls' Generation", "Hyoyeon", 25], ["fromis_9", "Chaeyoung", 26],
+          ["LE SSERAFIM", "Chaewon", 27], ["TWICE", "Nayeon", 28], ["TWICE", "Sana", 29],
+          ["IVE", "Leeseo", 30]
+        ]
+      },
+      {
+        period: "2026-11",
+        weight: 0.15,
+        ranks: [
+          ["RESCENE", "Woni", 1], ["IVE", "Wonyoung", 2], ["RESCENE", "Zena", 3],
+          ["BLACKPINK", "Jisoo", 4], ["aespa", "Karina", 5], ["BLACKPINK", "Jennie", 6],
+          ["RESCENE", "Liv", 7], ["RESCENE", "Minami", 8], ["RESCENE", "May", 9],
+          ["IVE", "Yujin", 10], ["BLACKPINK", "Rosé", 11], ["ILLIT", "Minju", 12],
+          ["BLACKPINK", "Lisa", 13], ["Red Velvet", "Joy", 14], ["ILLIT", "Wonhee", 15],
+          ["aespa", "Winter", 16], ["Girls' Generation", "Taeyeon", 17],
+          ["Girls' Generation", "Yoona", 18], ["IVE", "Liz", 19], ["TWICE", "Nayeon", 20],
+          ["Red Velvet", "Irene", 21], ["TWICE", "Jeongyeon", 22], ["Red Velvet", "Seulgi", 23],
+          ["Girls' Generation", "Hyoyeon", 24], ["NMIXX", "Sullyoon", 25],
+          ["fromis_9", "Chaeyoung", 26], ["KiiiKiii", "Haum", 27], ["ILLIT", "Moka", 28],
+          ["IVE", "Rei", 29], ["LE SSERAFIM", "Kazuha", 30]
+        ]
+      },
+      {
+        period: "2026-10",
+        weight: 0.12,
+        ranks: [
+          ["RESCENE", "Woni", 1], ["RESCENE", "Zena", 2], ["IVE", "Wonyoung", 3],
+          ["BLACKPINK", "Jennie", 4], ["RESCENE", "Minami", 5], ["RESCENE", "Liv", 6],
+          ["BLACKPINK", "Rosé", 7], ["aespa", "Karina", 8], ["NMIXX", "Sullyoon", 9],
+          ["LE SSERAFIM", "Kazuha", 10], ["RESCENE", "May", 11], ["IVE", "Yujin", 12],
+          ["Girls' Generation", "Taeyeon", 13], ["Girls' Generation", "Hyoyeon", 14],
+          ["BLACKPINK", "Jisoo", 15], ["aespa", "Winter", 16], ["Girls' Generation", "Yoona", 17],
+          ["izna", "Mai", 18], ["fromis_9", "Chaeyoung", 19], ["izna", "Sarang", 20],
+          ["BLACKPINK", "Lisa", 21], ["ILLIT", "Wonhee", 22], ["MEOVV", "Anna", 23],
+          ["TWICE", "Sana", 24], ["TWICE", "Nayeon", 25], ["Girls' Generation", "Yuri", 26],
+          ["Red Velvet", "Joy", 27], ["IVE", "Rei", 28], ["LE SSERAFIM", "Chaewon", 29],
+          ["ITZY", "Yuna", 30]
+        ]
+      },
+      {
+        period: "2026-09",
+        weight: 0.09,
         ranks: [
           ["RESCENE", "Woni", 1], ["IVE", "Wonyoung", 2], ["aespa", "Karina", 3],
           ["RESCENE", "Zena", 4], ["BLACKPINK", "Jennie", 5], ["BLACKPINK", "Rosé", 6],
@@ -1326,7 +1397,7 @@ const popularityRankingSources = [
       },
       {
         period: "2026-08",
-        weight: 0.15,
+        weight: 0.07,
         ranks: [
           ["RESCENE", "Woni", 1], ["IVE", "Wonyoung", 2], ["BLACKPINK", "Jennie", 3],
           ["aespa", "Karina", 4], ["RESCENE", "Zena", 5], ["RESCENE", "Minami", 6],
@@ -1345,7 +1416,7 @@ const popularityRankingSources = [
       },
       {
         period: "2026-07",
-        weight: 0.12,
+        weight: 0.06,
         ranks: [
           ["RESCENE", "Woni", 1], ["IVE", "Wonyoung", 2], ["aespa", "Karina", 3],
           ["BLACKPINK", "Jennie", 4], ["RESCENE", "Minami", 5], ["BLACKPINK", "Lisa", 6],
@@ -1363,7 +1434,7 @@ const popularityRankingSources = [
       },
       {
         period: "2026-06",
-        weight: 0.09,
+        weight: 0.055,
         ranks: [
           ["IVE", "Wonyoung", 1], ["BLACKPINK", "Jennie", 2], ["aespa", "Karina", 3],
           ["BLACKPINK", "Rosé", 4], ["RESCENE", "Woni", 5], ["ILLIT", "Wonhee", 6],
@@ -1381,7 +1452,7 @@ const popularityRankingSources = [
       },
       {
         period: "2026-05",
-        weight: 0.07,
+        weight: 0.053,
         ranks: [
           ["IVE", "Wonyoung", 1], ["BLACKPINK", "Jennie", 2], ["aespa", "Karina", 3],
           ["IVE", "Yujin", 4], ["BLACKPINK", "Lisa", 5], ["aespa", "Winter", 6],
@@ -1398,7 +1469,7 @@ const popularityRankingSources = [
       },
       {
         period: "2026-04",
-        weight: 0.06,
+        weight: 0.051,
         ranks: [
           ["IVE", "Wonyoung", 1], ["BLACKPINK", "Jennie", 2], ["aespa", "Karina", 3],
           ["BLACKPINK", "Rosé", 4], ["BLACKPINK", "Lisa", 5], ["BLACKPINK", "Jisoo", 6],
@@ -1415,7 +1486,7 @@ const popularityRankingSources = [
       },
       {
         period: "2026-03",
-        weight: 0.055,
+        weight: 0.049,
         ranks: [
           ["IVE", "Wonyoung", 1], ["BLACKPINK", "Jennie", 2], ["BLACKPINK", "Rosé", 3],
           ["BLACKPINK", "Lisa", 4], ["IVE", "Yujin", 5], ["BLACKPINK", "Jisoo", 6],
@@ -1432,7 +1503,7 @@ const popularityRankingSources = [
       },
       {
         period: "2026-02",
-        weight: 0.053,
+        weight: 0.047,
         ranks: [
           ["BLACKPINK", "Jennie", 1], ["IVE", "Wonyoung", 2], ["BLACKPINK", "Lisa", 3],
           ["BLACKPINK", "Rosé", 4], ["IVE", "Yujin", 5], ["MAMAMOO", "Hwasa", 6],
@@ -1449,7 +1520,7 @@ const popularityRankingSources = [
       },
       {
         period: "2026-01",
-        weight: 0.051,
+        weight: 0.045,
         ranks: [
           ["IVE", "Wonyoung", 1], ["BLACKPINK", "Jennie", 2], ["aespa", "Winter", 3],
           ["BLACKPINK", "Lisa", 4], ["aespa", "Karina", 5], ["BLACKPINK", "Rosé", 6],
@@ -1462,58 +1533,6 @@ const popularityRankingSources = [
           ["Red Velvet", "Irene", 24], ["IVE", "Gaeul", 25], ["aespa", "Ningning", 26],
           ["fromis_9", "Chaeyoung", 27], ["TWICE", "Momo", 28],
           ["Girls' Generation", "Sooyoung", 29], ["TWICE", "Dahyun", 30]
-        ]
-      },
-      {
-        period: "2025-12",
-        weight: 0.049,
-        ranks: [
-          ["IVE", "Wonyoung", 1], ["BLACKPINK", "Jennie", 2], ["BLACKPINK", "Rosé", 3],
-          ["BLACKPINK", "Lisa", 4], ["IVE", "Yujin", 5], ["MAMAMOO", "Hwasa", 6],
-          ["aespa", "Winter", 7], ["BLACKPINK", "Jisoo", 8], ["aespa", "Karina", 9],
-          ["ILLIT", "Wonhee", 10], ["Red Velvet", "Joy", 11], ["NMIXX", "Sullyoon", 12],
-          ["IVE", "Rei", 13], ["IVE", "Liz", 14], ["OH MY GIRL", "Mimi", 15],
-          ["TWICE", "Jihyo", 16], ["Girls' Generation", "Yoona", 17],
-          ["Red Velvet", "Seulgi", 18], ["aespa", "Ningning", 19],
-          ["LE SSERAFIM", "Chaewon", 20], ["TWICE", "Nayeon", 21],
-          ["Red Velvet", "Irene", 22], ["IVE", "Leeseo", 23], ["IVE", "Gaeul", 24],
-          ["Red Velvet", "Wendy", 25], ["Girls' Generation", "Taeyeon", 26],
-          ["LE SSERAFIM", "Yunjin", 27], ["aespa", "Giselle", 28],
-          ["TWICE", "Mina", 29], ["TWICE", "Dahyun", 30]
-        ]
-      },
-      {
-        period: "2025-11",
-        weight: 0.047,
-        ranks: [
-          ["IVE", "Wonyoung", 1], ["BLACKPINK", "Jennie", 2], ["BLACKPINK", "Rosé", 3],
-          ["BLACKPINK", "Lisa", 4], ["IVE", "Yujin", 5], ["aespa", "Winter", 6],
-          ["cignature", "Jiwon", 7], ["LE SSERAFIM", "Chaewon", 8], ["IVE", "Liz", 9],
-          ["BLACKPINK", "Jisoo", 10], ["Red Velvet", "Joy", 11], ["NMIXX", "Sullyoon", 12],
-          ["OH MY GIRL", "Mimi", 13], ["ILLIT", "Wonhee", 14], ["TWICE", "Nayeon", 15],
-          ["TWICE", "Jihyo", 16], ["IVE", "Rei", 17], ["TWICE", "Momo", 18],
-          ["aespa", "Giselle", 19], ["Red Velvet", "Seulgi", 20],
-          ["Hearts2Hearts", "Ian", 21], ["Red Velvet", "Irene", 22],
-          ["IVE", "Gaeul", 23], ["ITZY", "Yuna", 24], ["aespa", "Ningning", 25],
-          ["TWICE", "Jeongyeon", 26], ["LE SSERAFIM", "Yunjin", 27], ["TWICE", "Mina", 28],
-          ["Red Velvet", "Wendy", 29], ["IVE", "Leeseo", 30]
-        ]
-      },
-      {
-        period: "2025-10",
-        weight: 0.045,
-        ranks: [
-          ["IVE", "Wonyoung", 1], ["BLACKPINK", "Rosé", 2], ["BLACKPINK", "Jennie", 3],
-          ["BLACKPINK", "Lisa", 4], ["IVE", "Yujin", 5], ["aespa", "Winter", 6],
-          ["IVE", "Liz", 7], ["Red Velvet", "Joy", 8], ["WJSN", "Dayoung", 9],
-          ["BLACKPINK", "Jisoo", 10], ["Red Velvet", "Seulgi", 11], ["NMIXX", "Sullyoon", 12],
-          ["IVE", "Rei", 13], ["TWICE", "Nayeon", 14], ["Girls' Generation", "Yoona", 15],
-          ["WJSN", "Yeoreum", 16], ["TWICE", "Jihyo", 17],
-          ["LE SSERAFIM", "Chaewon", 18], ["aespa", "Giselle", 19], ["IVE", "Gaeul", 20],
-          ["Red Velvet", "Irene", 21], ["aespa", "Ningning", 22], ["Red Velvet", "Wendy", 23],
-          ["IVE", "Leeseo", 24], ["TWICE", "Jeongyeon", 25], ["cignature", "Jiwon", 26],
-          ["TWICE", "Mina", 27], ["OH MY GIRL", "YooA", 28], ["TWICE", "Dahyun", 29],
-          ["OH MY GIRL", "Mimi", 30]
         ]
       }
     ]
@@ -1551,11 +1570,18 @@ const popularityRankingSources = [
     id: "gallup2025",
     weight: 10,
     topN: 30,
-    snapshots: [{
-      period: "2025-13-39",
-      weight: 1,
-      ranks: [["BLACKPINK", "Rosé", 8], ["BLACKPINK", "Jennie", 12], ["MAMAMOO", "Hwasa", 20]]
-    }]
+    snapshots: [
+      {
+        period: "2026-13-39",
+        weight: 0.65,
+        ranks: [["MAMAMOO", "Hwasa", 8], ["Girls' Generation", "Taeyeon", 15]]
+      },
+      {
+        period: "2025-13-39",
+        weight: 0.35,
+        ranks: [["BLACKPINK", "Rosé", 8], ["BLACKPINK", "Jennie", 12], ["MAMAMOO", "Hwasa", 20]]
+      }
+    ]
   },
   {
     id: "idolChartAnnual",
