@@ -231,39 +231,40 @@ function renderHome() {
     </div>`;
   })() : "";
 
-  const card = (href, mode, eyebrow, title, desc, ic) => `<a class="shelf-card mode-card" href="${href}" data-mode="${mode}">
-      <span class="eyebrow">${eyebrow}</span><strong>${title}</strong><span class="desc">${desc}</span>
-      <span class="mode-card-art" aria-hidden="true">${icon(ic)}</span></a>`;
+  const year = new Date().getFullYear();
+  const telop = (href, mode, no, en, ja, sub) => `<a class="telop" href="${href}" data-mode="${mode}"><span class="telop-no">${no}</span><span class="telop-txt"><strong>${en}</strong><span>${ja}<small>${sub}</small></span></span><i aria-hidden="true"></i></a>`;
   $("#view-home").innerHTML = `
-    <section class="store-head" aria-labelledby="kvTitle">
-      <h1 id="kvTitle" class="store-title">KDraft</h1>
-      <div class="store-lead">
-        <p>${tr("推しでつくる、")}<br>${tr("夢のドラフト。")}</p>
-        <div class="store-links"><a href="#/vote">${tr("人気投票")}</a><button type="button" data-action="scroll-rules">${tr("ドラフトの流れ")}</button></div>
+    <section class="kv" aria-labelledby="kvTitle">
+      <div class="kv-bar"><span class="onair"><i aria-hidden="true"></i>ON AIR</span><span class="kv-meta">${year} K-POP GIRL GROUP DRAFT</span></div>
+      <div class="kv-main">
+        <div class="kv-copy">
+          <h1 id="kvTitle"><span>${tr("推しでつくる、")}</span><span class="kv-mark">${tr("夢のドラフト。")}</span></h1>
+          <p class="kv-lead">${tr("条件で絞って、候補を選んで、")}<br>${tr("ドラフトを楽しもう。")}</p>
+        </div>
+        <div class="kv-plate" aria-hidden="true">
+          <p class="kv-plate-label">${tr("第1回選択希望メンバー")}</p>
+          <p class="kv-plate-name">${tr("あなたの推し")}</p>
+          <p class="kv-plate-foot"><span>KDraft</span><b>01</b></p>
+        </div>
       </div>
+      <nav class="kv-modes" aria-label="${tr("遊び方を選ぶ")}">
+        ${telop("#/setup/ai", "ai", "01", "AI DRAFT", tr("AIとドラフト"), tr("ひとりで遊ぶ"))}
+        ${telop("#/setup/local", "local", "02", "LOCAL", tr("1台で対戦"), tr("その場の友達と"))}
+        ${telop("#/setup/online", "online", "03", "ONLINE", tr("オンライン"), tr("離れた友達と"))}
+      </nav>
     </section>
-
-    <nav class="cat-nav" aria-label="${tr("メニュー")}">
-      <a href="#/setup/ai">${icon("robot")}<span>${tr("AIとドラフト")}</span></a>
-      <a href="#/setup/local">${icon("users")}<span>${tr("1台で対戦")}</span></a>
-      <a href="#/setup/online">${icon("globe")}<span>${tr("オンライン")}</span></a>
-      <a href="#/vote">${icon("heart")}<span>${tr("人気投票")}</span></a>
-      <a href="#/history">${icon("refresh")}<span>${tr("過去の結果")}</span></a>
-      <button type="button" data-action="install-help">${icon("addHome")}<span>${tr("ホームに追加")}</span></button>
-    </nav>
+    <a class="ticker" href="#/vote"><b><i aria-hidden="true"></i>${tr("人気投票")}</b><span>${tr("受付中！ グループ・メンバー各1日3票")}</span><em aria-hidden="true">›</em></a>
     ${resumeHtml}
 
-    <section class="shelf" aria-labelledby="modesTitle">
-      <h2 id="modesTitle" class="shelf-head"><b>${tr("遊び方を選ぶ")}</b> <span>${tr("どのモードも同じルールで遊べます")}</span></h2>
-      <div class="shelf-track">
-        ${card("#/setup/ai", "ai", "AI DRAFT", tr("AIとドラフト"), tr("ひとりで遊ぶ"), "robot")}
-        ${card("#/setup/local", "local", "LOCAL", tr("1台で対戦"), tr("その場の友達と"), "users")}
-        ${card("#/setup/online", "online", "ONLINE", tr("オンライン"), tr("離れた友達と"), "globe")}
-      </div>
-    </section>
+    <nav class="cat-nav" aria-label="${tr("メニュー")}">
+      <a href="#/vote">${icon("heart")}<span>${tr("人気投票")}</span></a>
+      <a href="#/history">${icon("refresh")}<span>${tr("過去の結果")}</span></a>
+      <button type="button" data-action="scroll-rules">${icon("filter")}<span>${tr("ドラフトの流れ")}</span></button>
+      <button type="button" data-action="install-help">${icon("addHome")}<span>${tr("ホームに追加")}</span></button>
+    </nav>
 
     <section class="shelf" aria-labelledby="voteTitle">
-      <h2 id="voteTitle" class="shelf-head"><b>${tr("人気投票")}</b> <span>${tr("受付中！ グループ・メンバー各1日3票")}</span></h2>
+      <h2 id="voteTitle" class="shelf-head"><span class="sec-no">01</span><b>${tr("人気投票")}</b> <span>${tr("受付中！ グループ・メンバー各1日3票")}</span></h2>
       <a class="promo-card" href="#/vote">
         <span class="eyebrow">POPULARITY VOTE</span>
         <strong>${tr("ランキング")}</strong>
@@ -274,17 +275,17 @@ function renderHome() {
     </section>
 
     <section class="shelf" id="rules" aria-labelledby="rulesTitle">
-      <h2 id="rulesTitle" class="shelf-head"><b>${tr("ドラフトの流れ")}</b> <span>${tr("プロ野球のドラフト会議と同じ進め方です")}</span></h2>
+      <h2 id="rulesTitle" class="shelf-head"><span class="sec-no">02</span><b>${tr("ドラフトの流れ")}</b> <span>${tr("プロ野球のドラフト会議と同じ進め方です")}</span></h2>
       <ol class="shelf-track flow">
-        <li class="shelf-card"><span class="eyebrow">STEP 1</span><h3>${tr("チームと人数を決める")}</h3><p>${tr("チーム数と、各チームが指名する人数（1〜8人）を決めます。最初の順番は抽選か設定順。")}</p></li>
-        <li class="shelf-card"><span class="eyebrow">STEP 2</span><h3>${tr("1巡目は入札")}</h3><p>${tr("全チームが「第1回選択希望メンバー」を1人ずつ入札。そろったら順番に発表します。")}</p></li>
-        <li class="shelf-card"><span class="eyebrow">STEP 3</span><h3>${tr("重なったら抽選")}</h3><p>${tr("同じメンバーに入札が重なったら封筒で抽選。外れたチームは、全員が決まるまで再入札。")}</p></li>
-        <li class="shelf-card"><span class="eyebrow">STEP 4</span><h3>${tr("2巡目からは順番に")}</h3><p>${tr("ウェーバー（前の巡の逆順）か毎巡同じ順で、1人ずつ指名して全員そろったら終了。設定で「毎巡 入札」にすると、全部の巡を入札と抽選で進めます。")}</p></li>
+        <li class="shelf-card"><span class="flow-no">01</span><h3>${tr("チームと人数を決める")}</h3><p>${tr("チーム数と、各チームが指名する人数（1〜8人）を決めます。最初の順番は抽選か設定順。")}</p></li>
+        <li class="shelf-card"><span class="flow-no">02</span><h3>${tr("1巡目は入札")}</h3><p>${tr("全チームが「第1回選択希望メンバー」を1人ずつ入札。そろったら順番に発表します。")}</p></li>
+        <li class="shelf-card"><span class="flow-no">03</span><h3>${tr("重なったら抽選")}</h3><p>${tr("同じメンバーに入札が重なったら封筒で抽選。外れたチームは、全員が決まるまで再入札。")}</p></li>
+        <li class="shelf-card"><span class="flow-no">04</span><h3>${tr("2巡目からは順番に")}</h3><p>${tr("ウェーバー（前の巡の逆順）か毎巡同じ順で、1人ずつ指名して全員そろったら終了。設定で「毎巡 入札」にすると、全部の巡を入札と抽選で進めます。")}</p></li>
       </ol>
     </section>
 
     ${history.length ? `<section class="shelf" aria-labelledby="recentTitle">
-      <h2 id="recentTitle" class="shelf-head"><b>${tr("最近のドラフト")}</b> <a class="shelf-more" href="#/history">${tr("すべて見る ›")}</a></h2>
+      <h2 id="recentTitle" class="shelf-head"><span class="sec-no">03</span><b>${tr("最近のドラフト")}</b> <a class="shelf-more" href="#/history">${tr("すべて見る ›")}</a></h2>
       <div class="shelf-track">${history.map(entry => `
         <a class="shelf-card recent-item" href="#/history">
           <time>${esc(formatDate(entry.completedAt))}</time>
