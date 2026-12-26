@@ -1337,6 +1337,9 @@ body[data-view="draft"] .appbar-lang { display: none; }
   --tap: 44px; --ctl: 46px; --ctl-lg: 56px; --ctl-sm: 36px;
   /* 動き */
   --ease: cubic-bezier(0.25, 0.1, 0.25, 1); --ease-out: cubic-bezier(0, 0, 0.5, 1);
+  --scan: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 3px);
+  --glow: radial-gradient(60% 90% at 100% 0%, rgba(216, 27, 96, 0.28), transparent 62%);
+  --label: 700 var(--fs-xs)/1 var(--sans);
   --dur-1: 160ms; --dur-2: 300ms; --dur-3: 500ms;
   /* 横に流す棚を画面の端まで広げたときの、左右の余白 */
   --bleed: max(var(--gutter), calc((100vw - var(--maxw)) / 2));
@@ -1419,13 +1422,6 @@ h1, h2, h3, .page-head h1 { letter-spacing: -0.01em; }
 @media (max-width: 599px) { html:not([lang="ja"]) .pool-meta { flex-wrap: wrap; row-gap: var(--sp-1); } }
 
 /* ---- ホーム：見出し ---- */
-.store-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--sp-6); padding: var(--sp-8) 0 var(--sp-10); }
-.store-title { margin: 0; font-size: var(--fs-h1); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; }
-.store-lead p { margin: 0; font-size: var(--fs-lead); font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
-.store-links { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-5); margin-top: var(--sp-3); }
-.store-links a, .store-links button { padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-lg); color: var(--accent); text-decoration: none; cursor: pointer; }
-.store-links a::after, .store-links button::after { content: " ›"; }
-.store-links a:hover, .store-links button:hover { text-decoration: underline; }
 
 /* ---- ホーム：アイコンの並び（横に流せる） ---- */
 .cat-nav {
@@ -1475,13 +1471,6 @@ a.shelf-card:active { transform: scale(0.99); }
 .shelf-card strong { font-size: var(--fs-2xl); font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
 .shelf-card .desc { font-size: var(--fs-body); color: var(--ink-2); }
 
-.mode-card { min-height: 380px; }
-.mode-card-art { margin-top: auto; display: grid; place-items: center; height: 200px; border-radius: var(--r-md); background: var(--tint, #f5f5f7); color: var(--art, var(--ink)); }
-.mode-card-art .icon { width: 96px; height: 96px; stroke-width: 1.2; transition: transform var(--dur-3) var(--ease-out); }
-.mode-card:hover .mode-card-art .icon { transform: scale(1.06); }
-.mode-card[data-mode="ai"] { --tint: #f1effd; --art: #5b4bd6; }
-.mode-card[data-mode="local"] { --tint: #fdeef3; --art: var(--accent); }
-.mode-card[data-mode="online"] { --tint: #eaf4fd; --art: #1f6fc4; }
 
 .promo-card {
   position: relative; overflow: hidden; display: grid; gap: var(--sp-2); justify-items: start; padding: var(--sp-10) var(--sp-8); color: #fff; text-decoration: none;
@@ -1520,12 +1509,9 @@ a.shelf-card:active { transform: scale(0.99); }
 }
 
 @media (max-width: 599px) {
-  .store-head { grid-template-columns: 1fr; gap: var(--sp-3); padding: var(--sp-6) 0 var(--sp-6); }
   .cat-nav { gap: var(--sp-4); }
   .cat-nav a, .cat-nav button { width: 80px; }
   .shelf { margin-top: var(--sp-8); }
-  .mode-card { min-height: 340px; }
-  .mode-card-art { height: 168px; }
   .promo-card { padding: var(--sp-8) var(--sp-6); }
 }
 /* 指で押す端末では、押せる部品を最低44pxに */
@@ -1540,8 +1526,89 @@ a.shelf-card:active { transform: scale(0.99); }
 
 /* PCでは棚のカードを、見出しの幅ちょうどに並べる */
 @media (min-width: 840px) {
-  .mode-card { width: calc((100cqi - var(--sp-5) * 2) / 3); }
   .flow .shelf-card { width: calc((100cqi - var(--sp-5) * 3) / 4); }
 }
 /* 日本語の見出しは、文節の切れ目で改行する（対応ブラウザだけ） */
-:lang(ja) :is(h1, h2, h3, .store-lead p, .shelf-head span) { word-break: auto-phrase; }
+
+/* =========================================================================
+   融合：ストア風の土台 ＋ ドラフト会議中継の演出
+   ========================================================================= */
+/* 黒いカードに、中継の走査線と淡いピンクの光 */
+.setup-aside, .poll-hero, .results-hero, .room-code-card, .promo-card { background: var(--glow), var(--scan), #000; }
+.turn-banner { background: var(--scan), var(--stage); }
+.turn-banner.is-mine { background: var(--scan), var(--accent); }
+
+/* ---- ホーム：中継画面のヒーロー ---- */
+.kv { position: relative; overflow: hidden; margin-top: var(--sp-2); color: #fff; border-radius: var(--r-xl); background: var(--glow), var(--scan), #000; }
+.kv-bar { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-4) var(--sp-8); font: var(--label); letter-spacing: 0.18em; color: rgba(255, 255, 255, 0.64); }
+.onair { flex: none; display: inline-flex; align-items: center; gap: var(--sp-2); padding: var(--sp-1) var(--sp-3); border-radius: var(--r-pill); background: var(--accent); color: #fff; letter-spacing: 0.14em; white-space: nowrap; }
+.onair i { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: onair 1.6s var(--ease) infinite; }
+@keyframes onair { 50% { opacity: 0.25; } }
+.kv-meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kv-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--sp-8); padding: var(--sp-10) var(--sp-8) var(--sp-10); }
+.kv h1 { margin: 0; font-size: var(--fs-h1); font-weight: 800; line-height: 1.08; letter-spacing: -0.03em; }
+.kv h1 span { display: block; }
+.kv h1 .kv-mark { display: inline; background: linear-gradient(transparent 76%, var(--accent) 76% 90%, transparent 90%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.kv-lead { margin: var(--sp-5) 0 0; font-size: var(--fs-lg); font-weight: 500; line-height: 1.6; color: rgba(255, 255, 255, 0.72); }
+.kv-plate { width: 248px; color: var(--ink); background: #fff; border-radius: var(--r-md); overflow: hidden; box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.8); transform: rotate(-3deg); transition: transform var(--dur-3) var(--ease-out); }
+.kv:hover .kv-plate { transform: rotate(-1deg) translateY(-4px); }
+.kv-plate p { margin: 0; }
+.kv-plate-label { padding: var(--sp-2) var(--sp-4); background: var(--ink); color: #fff; font: var(--label); letter-spacing: 0.06em; }
+.kv-plate-name { padding: var(--sp-6) var(--sp-4) var(--sp-5); font-size: var(--fs-3xl); font-weight: 800; letter-spacing: -0.02em; text-align: center; }
+.kv-plate-foot { display: flex; justify-content: space-between; align-items: center; padding: var(--sp-2) var(--sp-4); border-top: 1px dashed var(--line); font: var(--label); letter-spacing: 0.14em; color: var(--muted); }
+.kv-plate-foot b { font-size: var(--fs-xl); font-weight: 800; color: var(--accent); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+
+/* テロップ風の3つのモード（すりガラスの帯） */
+.kv-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); padding: 0 var(--sp-4) var(--sp-4); }
+.telop {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-4);
+  min-height: 72px; padding: var(--sp-3) var(--sp-5) var(--sp-3) var(--sp-3); color: #fff; text-decoration: none;
+  background: rgba(255, 255, 255, 0.08); border-radius: var(--r-lg);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  transition: background-color var(--dur-2) var(--ease), transform var(--dur-2) var(--ease-out);
+}
+.telop-no { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--r-md); background: var(--accent); font-size: var(--fs-lg); font-weight: 800; font-variant-numeric: tabular-nums; }
+.telop-txt { display: grid; gap: var(--sp-half); min-width: 0; }
+.telop-txt strong { font-size: var(--fs-lg); font-weight: 800; letter-spacing: 0.04em; line-height: 1.2; }
+.telop-txt span { font-size: var(--fs-md); font-weight: 600; color: rgba(255, 255, 255, 0.8); }
+.telop-txt small { margin-left: var(--sp-2); font-size: var(--fs-sm); font-weight: 400; color: rgba(255, 255, 255, 0.56); }
+.telop i { width: 9px; height: 9px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: rotate(45deg); transition: transform var(--dur-2) var(--ease-out); }
+.telop:hover { background: rgba(255, 255, 255, 0.16); }
+.telop:hover i { transform: translateX(3px) rotate(45deg); }
+.telop:active { transform: scale(0.98); }
+
+/* 人気投票の帯（ニュース速報風） */
+.ticker { display: flex; align-items: stretch; margin-top: var(--sp-3); min-height: var(--ctl); text-decoration: none; background: #fff; border-radius: var(--r-pill); box-shadow: var(--sh-2); overflow: hidden; transition: box-shadow var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out); }
+.ticker b { flex: none; display: flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-5); background: var(--ink); color: #fff; font-size: var(--fs-base); font-weight: 700; border-radius: var(--r-pill); }
+.ticker b i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.ticker span { flex: 1; min-width: 0; display: flex; align-items: center; padding: 0 var(--sp-4); color: var(--ink-2); font-size: var(--fs-base); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ticker em { flex: none; align-self: center; padding-right: var(--sp-5); font-style: normal; font-size: var(--fs-xl); color: var(--accent); }
+.ticker:hover { box-shadow: var(--sh-3); transform: translateY(-1px); }
+
+.cat-nav { padding-top: var(--sp-6); }
+
+/* 棚の見出しに番号 */
+.sec-no { margin-right: var(--sp-1); font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+.flow-no { font-size: var(--fs-3xl); font-weight: 800; line-height: 1; letter-spacing: -0.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.flow-no::after { content: ""; display: block; width: 24px; height: 3px; margin-top: var(--sp-3); border-radius: var(--r-pill); background: var(--accent); }
+.flow h3 { margin-top: var(--sp-2); }
+
+@media (max-width: 839px) {
+  .kv-modes { grid-template-columns: 1fr; gap: var(--sp-2); }
+}
+@media (max-width: 599px) {
+  .kv { border-radius: var(--r-lg); }
+  .kv-bar { padding: var(--sp-4) var(--sp-5); letter-spacing: 0.12em; }
+  .kv-main { grid-template-columns: 1fr; padding: var(--sp-6) var(--sp-5) var(--sp-8); }
+  .kv h1 { font-size: clamp(36px, 10.5vw, 48px); }
+  .kv-lead { font-size: var(--fs-body); margin-top: var(--sp-4); }
+  .kv-plate { display: none; }
+  .kv-modes { padding: 0 var(--sp-3) var(--sp-3); }
+  .telop { min-height: 64px; }
+  .telop-no { width: 40px; height: 40px; }
+  .ticker b { padding: 0 var(--sp-4); }
+  .ticker span { padding: 0 var(--sp-3); font-size: var(--fs-md); }
+}
+@media (prefers-reduced-motion: reduce) { .onair i { animation: none; } .kv:hover .kv-plate { transform: rotate(-3deg); } }
+.cat-nav a, .cat-nav button { width: auto; min-width: 80px; }
+.cat-nav span { white-space: nowrap; }
