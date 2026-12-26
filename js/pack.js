@@ -80,7 +80,7 @@ const chip = (kind, value, text, on) => `<button type="button" class="pack-chip"
 function wall() {
   // 背景を流れるカード（1度だけ作る・人気とは無関係のランダム）
   const sample = Array.from({ length: 12 }, () => pick(people()).list[0]);
-  const row = sample.map(idol => `<span class="pw-card" style="--h:${groupHue(idol.group)}"><b>${esc(Array.from(memberName(idol))[0] || "")}</b><i>${esc(idol.group)}</i></span>`).join("");
+  const row = sample.map(idol => `<span class="pw-card"><b>${esc(memberName(idol))}</b><i>${esc(idol.group)}</i></span>`).join("");
   return `<div class="pack-wall" aria-hidden="true"><div class="pw-row">${row}${row}</div><div class="pw-row is-reverse">${row}${row}</div></div>`;
 }
 let wallHtml = "";
@@ -94,9 +94,9 @@ function cardHTML(idol, index) {
     <span class="pcard-inner">
       <span class="pcard-back" aria-hidden="true"><span>KDraft</span></span>
       <span class="pcard-front">
-        <span class="pcard-head"><strong>${esc(memberName(idol))}</strong>${isNew ? `<em>NEW</em>` : ""}</span>
-        <span class="pcard-art"><b>${esc(Array.from(memberName(idol))[0] || "")}</b><i>${esc(idol.group)}</i></span>
-        <span class="pcard-info"><span>${esc(idol.group)}</span><small>${esc(meta.join("・"))}</small></span>
+        <span class="pcard-head"><span>${esc(idol.group)}</span>${isNew ? `<em>NEW</em>` : ""}</span>
+        <span class="pcard-art"><strong>${esc(memberName(idol))}</strong></span>
+        <span class="pcard-info"><small>${esc(meta.join("・"))}</small></span>
         <span class="pcard-foot"><span>KDraft</span><span>No.${esc(idol.id)} / ${total}</span></span>
       </span>
     </span>
