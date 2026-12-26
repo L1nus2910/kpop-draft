@@ -113,9 +113,10 @@ const draftedKeys = () => new Set(S.draft?.drafted || []);
 // ======================================================================
 // ルーティング
 // ======================================================================
-const VIEWS = ["home", "setup", "room", "draft", "results", "history", "about", "vote"];
+const VIEWS = ["home", "setup", "room", "draft", "results", "history", "about", "vote", "pack"];
 let pollModule = null;
 const loadPoll = () => import("./poll.js").then(m => (pollModule = m));
+const loadPack = () => import("./pack.js");
 
 function parseRoute() {
   const hash = location.hash.replace(/^#\/?/, "");
@@ -188,6 +189,7 @@ function render() {
   else if (name === "results") renderResults();
   else if (name === "history") renderHistory();
   else if (name === "about") renderAbout();
+  else if (name === "pack") loadPack().then(m => { if (S.route.name === "pack") m.renderPack($("#view-pack")); }).catch(() => { $("#view-pack").innerHTML = `<p class="notice notice-warn">${tr("読み込めませんでした。通信状態を確認してください。")}</p>`; });
   else if (name === "vote") loadPoll().then(m => { if (S.route.name === "vote") m.renderVote($("#view-vote")); }).catch(() => { $("#view-vote").innerHTML = `<p class="notice notice-warn">${tr("投票を読み込めませんでした。通信状態を確認してください。")}</p>`; });
   renderReveal();
 }
@@ -261,6 +263,7 @@ function renderHome() {
 
     <nav class="cat-nav" aria-label="${tr("メニュー")}">
       <a href="#/vote">${icon("heart")}<span>${tr("人気投票")}</span></a>
+      <a href="#/pack">${icon("pack")}<span>${tr("パック開封")}</span></a>
       <a href="#/history">${icon("refresh")}<span>${tr("過去の結果")}</span></a>
       <button type="button" data-action="scroll-rules">${icon("filter")}<span>${tr("ドラフトの流れ")}</span></button>
       <button type="button" data-action="install-help">${icon("addHome")}<span>${tr("ホームに追加")}</span></button>
@@ -277,8 +280,16 @@ function renderHome() {
       </a>
     </section>
 
+    <section class="shelf" aria-labelledby="packTitle">
+      <h2 id="packTitle" class="shelf-head"><span class="sec-no">02</span><b>${tr("パック開封")}</b> <span>${tr("開けるたびに、新しいチーム。")}</span></h2>
+      <a class="pack-promo" href="#/pack">
+        <span class="pack-promo-cards" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="pack-promo-copy"><span class="eyebrow">MEMBER PACK</span><strong>${tr("1〜10枚のパックを開封")}</strong><span class="desc">${tr("事務所や世代で絞ることもできます。")}</span><span class="promo-go">${tr("パックを開ける")}</span></span>
+      </a>
+    </section>
+
     <section class="shelf" id="rules" aria-labelledby="rulesTitle">
-      <h2 id="rulesTitle" class="shelf-head"><span class="sec-no">02</span><b>${tr("ドラフトの流れ")}</b> <span>${tr("プロ野球のドラフト会議と同じ進め方です")}</span></h2>
+      <h2 id="rulesTitle" class="shelf-head"><span class="sec-no">03</span><b>${tr("ドラフトの流れ")}</b> <span>${tr("プロ野球のドラフト会議と同じ進め方です")}</span></h2>
       <ol class="shelf-track flow">
         <li class="shelf-card"><span class="flow-no">01</span><h3>${tr("チームと人数を決める")}</h3><p>${tr("チーム数と、各チームが指名する人数（1〜8人）を決めます。最初の順番は抽選か設定順。")}</p></li>
         <li class="shelf-card"><span class="flow-no">02</span><h3>${tr("1巡目は入札")}</h3><p>${tr("全チームが「第1回選択希望メンバー」を1人ずつ入札。そろったら順番に発表します。")}</p></li>
@@ -288,7 +299,7 @@ function renderHome() {
     </section>
 
     ${history.length ? `<section class="shelf" aria-labelledby="recentTitle">
-      <h2 id="recentTitle" class="shelf-head"><span class="sec-no">03</span><b>${tr("最近のドラフト")}</b> <a class="shelf-more" href="#/history">${tr("すべて見る ›")}</a></h2>
+      <h2 id="recentTitle" class="shelf-head"><span class="sec-no">04</span><b>${tr("最近のドラフト")}</b> <a class="shelf-more" href="#/history">${tr("すべて見る ›")}</a></h2>
       <div class="shelf-track">${history.map(entry => `
         <a class="shelf-card recent-item" href="#/history">
           <time>${esc(formatDate(entry.completedAt))}</time>
@@ -2106,8 +2117,9 @@ async function shareInvite() {
 // ======================================================================
 // 押した瞬間（指が触れた時点）に、次の画面で使う部品を先に読み込み始める
 document.addEventListener("pointerdown", event => {
-  const link = event.target.closest?.('a[href="#/vote"], a[href="#/setup/online"]');
+  const link = event.target.closest?.('a[href="#/vote"], a[href="#/setup/online"], a[href="#/pack"]');
   if (!link) return;
+  if (link.getAttribute("href") === "#/pack") { loadPack().catch(() => {}); return; }
   if (link.getAttribute("href") === "#/vote") loadPoll().catch(() => {});
   if (onlineConfigured()) loadOnline().then(m => m.warmup()).catch(() => {});
 }, { passive: true });
@@ -2446,6 +2458,7 @@ async function openSiteMenu() {
     { value: "setup/local", label: tr("1台で対戦"), icon: "users" },
     { value: "setup/online", label: tr("オンライン"), icon: "globe" },
     { value: "vote", label: tr("人気投票"), icon: "heart" },
+    { value: "pack", label: tr("パック開封"), icon: "pack" },
     { value: "history", label: tr("過去のドラフト（履歴）"), icon: "refresh" },
     { value: "about", label: tr("サイト情報・お問い合わせ"), icon: "filter" }
   ];

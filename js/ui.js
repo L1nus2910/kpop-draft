@@ -32,7 +32,7 @@ export function groupHue(group) {
 }
 
 export function monogram(idol, extraClass = "") {
-  const first = Array.from(idol?.japaneseName || idol?.name || "?")[0];
+  const first = Array.from(memberName(idol) || "?")[0].toUpperCase();
   return `<span class="monogram ${extraClass}" style="--h:${groupHue(idol?.group || "")}" aria-hidden="true">${esc(first)}</span>`;
 }
 
@@ -79,6 +79,7 @@ const ICONS = {
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
   envelope: '<rect x="3.5" y="6" width="17" height="12.5" rx="2"/><path d="m4 7 8 6 8-6"/>',
   addHome: '<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/>',
+  pack: '<rect x="7" y="3.5" width="12" height="16" rx="2.5"/><path d="M4.5 7.5v11a2.5 2.5 0 0 0 2.5 2.5h8"/><path d="M10.5 9.5h5M10.5 13h3"/>',
   filter: '<path d="M4 6h16M7 12h10M10 18h4"/>',
   expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'
 };
