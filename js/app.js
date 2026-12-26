@@ -258,12 +258,13 @@ function renderHome() {
         ${telop("#/setup/online", "online", "03", "ONLINE", tr("オンライン"), tr("離れた友達と"))}
       </nav>
     </section>
-    <a class="ticker" href="#/vote"><b><i aria-hidden="true"></i>${tr("人気投票")}</b><span>${tr("受付中！ グループ・メンバー各1日3票")}</span><em aria-hidden="true">›</em></a>
+    <nav class="more-play" aria-label="${tr("ドラフトのほかに")}">
+      <a class="more-tile is-vote" href="#/vote"><span class="more-icon">${icon("heart")}</span><span class="more-copy"><b>${tr("人気投票")}</b><small>${tr("推しに毎日3票")}</small></span><i aria-hidden="true"></i></a>
+      <a class="more-tile is-pack" href="#/pack"><span class="more-icon">${icon("pack")}</span><span class="more-copy"><b>${tr("アイドルガチャ")}</b><small>${tr("パックを開けよう")}</small></span><i aria-hidden="true"></i></a>
+    </nav>
     ${resumeHtml}
 
     <nav class="cat-nav" aria-label="${tr("メニュー")}">
-      <a href="#/vote">${icon("heart")}<span>${tr("人気投票")}</span></a>
-      <a href="#/pack">${icon("pack")}<span>${tr("パック開封")}</span></a>
       <a href="#/history">${icon("refresh")}<span>${tr("過去の結果")}</span></a>
       <button type="button" data-action="scroll-rules">${icon("filter")}<span>${tr("ドラフトの流れ")}</span></button>
       <button type="button" data-action="install-help">${icon("addHome")}<span>${tr("ホームに追加")}</span></button>
@@ -281,7 +282,7 @@ function renderHome() {
     </section>
 
     <section class="shelf" aria-labelledby="packTitle">
-      <h2 id="packTitle" class="shelf-head"><span class="sec-no">02</span><b>${tr("パック開封")}</b> <span>${tr("開けるたびに、新しいチーム。")}</span></h2>
+      <h2 id="packTitle" class="shelf-head"><span class="sec-no">02</span><b>${tr("アイドルガチャ")}</b> <span>${tr("開けるたびに、新しいチーム。")}</span></h2>
       <a class="pack-promo" href="#/pack">
         <span class="pack-promo-cards" aria-hidden="true"><i></i><i></i><i></i></span>
         <span class="pack-promo-copy"><span class="eyebrow">MEMBER PACK</span><strong>${tr("1〜10枚のパックを開封")}</strong><span class="desc">${tr("事務所や世代で絞ることもできます。")}</span><span class="promo-go">${tr("パックを開ける")}</span></span>
@@ -2458,7 +2459,7 @@ async function openSiteMenu() {
     { value: "setup/local", label: tr("1台で対戦"), icon: "users" },
     { value: "setup/online", label: tr("オンライン"), icon: "globe" },
     { value: "vote", label: tr("人気投票"), icon: "heart" },
-    { value: "pack", label: tr("パック開封"), icon: "pack" },
+    { value: "pack", label: tr("アイドルガチャ"), icon: "pack" },
     { value: "history", label: tr("過去のドラフト（履歴）"), icon: "refresh" },
     { value: "about", label: tr("サイト情報・お問い合わせ"), icon: "filter" }
   ];

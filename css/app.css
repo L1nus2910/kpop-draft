@@ -1776,3 +1776,42 @@ button.back-link { font: inherit; font-weight: 700; font-size: var(--fs-base); c
 @keyframes po-pack-out { to { transform: translateY(60%) scale(0.9); opacity: 0; } }
 @keyframes po-card { 60% { opacity: 1; } to { opacity: 1; transform: translate(var(--x), -30%) rotate(var(--r)) scale(1); } }
 @media (prefers-reduced-motion: reduce) { .pack-opening { display: none; } }
+
+/* ホーム：ドラフトのほかの遊び（スクロールしなくても見える位置に） */
+.more-play { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); margin-top: var(--sp-3); }
+.more-tile {
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-3);
+  min-height: 76px; padding: var(--sp-3) var(--sp-4); color: var(--ink); text-decoration: none;
+  background: #fff; border-radius: var(--r-lg); box-shadow: var(--sh-2);
+  transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+}
+.more-tile:hover { transform: translateY(-2px); box-shadow: var(--sh-3); }
+.more-tile:active { transform: scale(0.98); }
+.more-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-md); color: #fff; background: var(--accent); }
+.more-tile.is-pack .more-icon { background: linear-gradient(160deg, #3a3a42, #000); }
+.more-icon .icon { width: 24px; height: 24px; }
+.more-copy { display: grid; gap: var(--sp-half); min-width: 0; }
+.more-copy b { font-size: var(--fs-lg); font-weight: 800; letter-spacing: -0.01em; }
+.more-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-sm); color: var(--muted); }
+.more-tile i { width: 8px; height: 8px; border-top: 2px solid var(--faint); border-right: 2px solid var(--faint); transform: rotate(45deg); }
+.pack-eyebrow { margin: var(--sp-4) 0 0; }
+.pack-eyebrow + .pack-title { margin-top: var(--sp-1); }
+
+/* スマホではヒーローを詰めて、ドラフト・人気投票・アイドルガチャが最初の画面に収まるように */
+@media (max-width: 599px) {
+  .kv-bar { padding: var(--sp-3) var(--sp-4); }
+  .kv-main { padding: var(--sp-4) var(--sp-4) var(--sp-5); }
+  .kv h1 { font-size: clamp(30px, 9vw, 40px); }
+  .kv-lead { margin-top: var(--sp-2); font-size: var(--fs-md); line-height: 1.6; }
+  .kv-modes { gap: var(--sp-2); }
+  .telop { min-height: 56px; padding-block: var(--sp-2); }
+  .telop-no { width: 36px; height: 36px; font-size: var(--fs-base); }
+  .telop-txt strong { font-size: var(--fs-body); }
+  .more-play { gap: var(--sp-2); }
+  .more-tile { grid-template-columns: auto minmax(0, 1fr); min-height: 68px; padding: var(--sp-3); gap: var(--sp-2); }
+  .more-tile i { display: none; }
+  .more-icon { width: 36px; height: 36px; }
+  .more-icon .icon { width: 20px; height: 20px; }
+  .more-copy b { font-size: var(--fs-body); }
+  .more-copy small { font-size: var(--fs-xs); }
+}

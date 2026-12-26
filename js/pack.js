@@ -8,7 +8,7 @@ export const PACK_MAX = 10;
 const SITE = "https://kdraft.pages.dev/";
 const ZUKAN_KEY = "kdraftZukan";
 const jaCompare = new Intl.Collator("ja").compare;
-const P = { size: 5, agency: "", generation: "", cards: [], fresh: new Set(), flipped: new Set(), dealing: false, daily: false, screen: "pack", resetArmed: false };
+const P = { size: 1, agency: "", generation: "", cards: [], fresh: new Set(), flipped: new Set(), dealing: false, screen: "pack", resetArmed: false };
 let view = null;
 
 // ------------------------------------------------------------ 図鑑（この端末に保存）
@@ -58,15 +58,6 @@ function draw() {
     [list[i], list[j]] = [list[j], list[i]];
   }
   return list.slice(0, size).map(p => pick(p.list));
-}
-
-/** 今日の1枚：日本時間の日付で決まる（同じ日はみんな同じ人） */
-function dailyCard() {
-  const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-  let h = 2166136261;
-  for (const ch of day) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
-  const list = people();
-  return list[h % list.length].list[0];
 }
 
 const packName = () => {
@@ -131,7 +122,8 @@ function renderPackScreen() {
       <a class="back-link" href="#/">${tr("ホームへ戻る")}</a>
       <button type="button" class="pack-zukan-btn" data-pack="zukan">${icon("pack")}${tr("図鑑")}<b>${got}</b>/ ${total}</button>
     </div>
-    <h1 class="pack-title">${tr("パック開封")}</h1>
+    <p class="eyebrow pack-eyebrow">MEMBER PACK</p>
+    <h1 class="pack-title">${tr("アイドルガチャ")}</h1>
     <p class="pack-lead">${tr("パックを開けると、ランダムなメンバーがカードで出てきます。何回でも無料。")}</p>
 
     <div class="pack-chips" role="group" aria-label="${tr("事務所")}">
@@ -171,7 +163,6 @@ function renderPackScreen() {
 
     <div class="pack-bar">
       <button type="button" class="btn btn-primary btn-lg" data-pack="open" ${available ? "" : "disabled"}>${tr("{n}枚パックを開ける", { n: P.size })}</button>
-      <button type="button" class="btn btn-secondary btn-lg" data-pack="daily">${tr("今日の1枚")}</button>
     </div>`;
 }
 
@@ -180,12 +171,12 @@ function renderResult() {
   return `
     <div class="pack-result" aria-live="polite">
       <div class="pack-result-head">
-        <div><span class="eyebrow">${P.daily ? tr("今日の1枚") : `${esc(packName())} PACK`}</span><h2>${allOpen ? (P.cards.length > 1 ? tr("チーム完成") : tr("このメンバーが出ました")) : tr("カードをタップしてめくろう")}</h2></div>
+        <div><span class="eyebrow">${esc(packName())} PACK</span><h2>${allOpen ? (P.cards.length > 1 ? tr("チーム完成") : tr("このメンバーが出ました")) : tr("カードをタップしてめくろう")}</h2></div>
       </div>
       <div class="pack-grid ${P.cards.length === 1 ? "is-single" : ""} ${P.dealing ? "is-dealing" : ""}">${P.cards.map(cardHTML).join("")}</div>
       <div class="pack-bar">
         ${allOpen
-          ? `<button type="button" class="btn btn-primary btn-lg" data-pack="${P.daily ? "back" : "open"}">${P.daily ? tr("パックを開ける") : tr("もう1回")}</button>`
+          ? `<button type="button" class="btn btn-primary btn-lg" data-pack="open">${tr("もう1回")}</button>`
           : `<button type="button" class="btn btn-primary btn-lg" data-pack="flip-all">${P.cards.length > 1 ? tr("全部めくる") : tr("めくる")}</button>`}
         ${allOpen ? `<a class="btn btn-secondary btn-lg pack-share" href="${esc(shareUrl())}" target="_blank" rel="noopener">${tr("Xでシェア")}</a>` : ""}
       </div>
@@ -212,7 +203,7 @@ function renderZukan() {
   }).join("");
   return `
     <div class="pack-top">
-      <button type="button" class="back-link" data-pack="back">${tr("パック開封へ戻る")}</button>
+      <button type="button" class="back-link" data-pack="back">${tr("アイドルガチャへ戻る")}</button>
     </div>
     <h1 class="pack-title">${tr("図鑑")}</h1>
     <div class="zk-progress"><div><b>${got}</b> / ${total}${tr("人")}</div><span class="zk-bar"><i style="width:${total ? (got / total) * 100 : 0}%"></i></span></div>
@@ -237,9 +228,8 @@ function record(cards) {
   saveZukan();
 }
 
-function show(cards, daily) {
+function show(cards) {
   P.cards = cards;
-  P.daily = daily;
   record(cards);
   P.flipped = new Set();
   P.dealing = !reducedMotion();
@@ -284,7 +274,7 @@ async function open() {
   const cards = draw();
   if (!reducedMotion()) await playOpening();
   opening = false;
-  show(cards, false);
+  show(cards);
 }
 
 function flip(index) {
@@ -307,7 +297,6 @@ function onClick(event) {
   else if (action === "agency") { P.agency = target.dataset.value; render(); }
   else if (action === "generation") { P.generation = target.dataset.value; render(); }
   else if (action === "open") open();
-  else if (action === "daily") show([dailyCard()], true);
   else if (action === "flip") flip(Number(target.dataset.index));
   else if (action === "flip-all") P.cards.forEach((_, i) => setTimeout(() => flip(i), reducedMotion() ? 0 : i * 90));
   else if (action === "back") { P.cards = []; P.screen = "pack"; render(); window.scrollTo({ top: 0 }); }

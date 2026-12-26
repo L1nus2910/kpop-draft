@@ -643,4 +643,9 @@ export default {
 "図鑑をリセット": "Reset collection",
 "めくる": "Flip",
 "タップでスキップ": "Tap to skip",
+"アイドルガチャ": "Idol Gacha",
+"アイドルガチャへ戻る": "Back to Idol Gacha",
+"ドラフトのほかに": "More to play",
+"推しに毎日3票": "3 votes a day for your faves",
+"パックを開けよう": "Open a pack",
 };
