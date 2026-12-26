@@ -181,12 +181,13 @@ function renderResult() {
     <div class="pack-result" aria-live="polite">
       <div class="pack-result-head">
         <div><span class="eyebrow">${P.daily ? tr("今日の1枚") : `${esc(packName())} PACK`}</span><h2>${allOpen ? (P.cards.length > 1 ? tr("チーム完成") : tr("このメンバーが出ました")) : tr("カードをタップしてめくろう")}</h2></div>
-        ${allOpen ? "" : `<button type="button" class="btn btn-secondary btn-sm" data-pack="flip-all">${tr("全部めくる")}</button>`}
       </div>
       <div class="pack-grid ${P.cards.length === 1 ? "is-single" : ""} ${P.dealing ? "is-dealing" : ""}">${P.cards.map(cardHTML).join("")}</div>
       <div class="pack-bar">
-        <button type="button" class="btn btn-primary btn-lg" data-pack="${P.daily ? "back" : "open"}">${P.daily ? tr("パックを開ける") : tr("もう1回")}</button>
-        <a class="btn btn-secondary btn-lg pack-share" href="${esc(shareUrl())}" target="_blank" rel="noopener">${tr("Xでシェア")}</a>
+        ${allOpen
+          ? `<button type="button" class="btn btn-primary btn-lg" data-pack="${P.daily ? "back" : "open"}">${P.daily ? tr("パックを開ける") : tr("もう1回")}</button>`
+          : `<button type="button" class="btn btn-primary btn-lg" data-pack="flip-all">${P.cards.length > 1 ? tr("全部めくる") : tr("めくる")}</button>`}
+        ${allOpen ? `<a class="btn btn-secondary btn-lg pack-share" href="${esc(shareUrl())}" target="_blank" rel="noopener">${tr("Xでシェア")}</a>` : ""}
       </div>
       <p class="pack-back"><button type="button" class="btn btn-ghost btn-sm" data-pack="back">${tr("パックの種類を変える")}</button></p>
     </div>`;
@@ -247,13 +248,43 @@ function show(cards, daily) {
   if (P.dealing) setTimeout(() => { P.dealing = false; view.querySelector(".pack-grid")?.classList.remove("is-dealing"); }, 600 + cards.length * 60);
 }
 
-function open() {
-  const foil = view.querySelector(".pack-foil");
-  if (foil && !reducedMotion()) {
-    if (foil.classList.contains("is-tearing")) return;
-    foil.classList.add("is-tearing");
-    setTimeout(() => show(draw(), false), 420);
-  } else show(draw(), false);
+/** 開封の演出：パックがふるえる → 上が破れて光る → カードが飛び出す（タップで飛ばせる） */
+function playOpening() {
+  return new Promise(resolve => {
+    const el = document.createElement("div");
+    el.className = "pack-opening";
+    el.setAttribute("aria-hidden", "true");
+    el.innerHTML = `
+      <span class="po-burst"></span>
+      <span class="po-rays"></span>
+      <div class="po-pack">
+        <span class="po-top"></span>
+        <span class="po-body"><span class="pack-foil-logo">${icon("pack")}</span><strong>KDraft</strong><small>${esc(packName())} PACK</small></span>
+      </div>
+      <div class="po-cards"><i></i><i></i><i></i></div>
+      <p class="po-skip">${tr("タップでスキップ")}</p>`;
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      el.classList.add("is-leaving");
+      setTimeout(() => el.remove(), 260);
+      resolve();
+    };
+    el.addEventListener("click", finish);
+    document.body.append(el);
+    setTimeout(finish, 1900);
+  });
+}
+
+let opening = false;
+async function open() {
+  if (opening) return;
+  opening = true;
+  const cards = draw();
+  if (!reducedMotion()) await playOpening();
+  opening = false;
+  show(cards, false);
 }
 
 function flip(index) {

@@ -641,4 +641,6 @@ export default {
 "引いたメンバーはこの端末のブラウザに記録されます。複数のグループにいる人は、最初のグループに並びます。": "Members you draw are saved in this device's browser. People in several groups are listed under their first group.",
 "もう一度押すと図鑑を消します": "Press again to erase the collection",
 "図鑑をリセット": "Reset collection",
+"めくる": "Flip",
+"タップでスキップ": "Tap to skip",
 };
