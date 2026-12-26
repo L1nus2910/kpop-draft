@@ -595,5 +595,7 @@ export default {
 "マレーシア": "Malaysia",
 "セネガル": "Senegal",
 "ブラジル": "Brazil",
-"インド": "India"
+"インド": "India",
+"第1回選択希望メンバー": "1st Round Pick",
+"あなたの推し": "Your Bias",
 };
