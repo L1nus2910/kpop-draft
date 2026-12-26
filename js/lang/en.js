@@ -598,4 +598,6 @@ export default {
 "インド": "India",
 "第1回選択希望メンバー": "1st Round Pick",
 "あなたの推し": "Your Bias",
+"投票する": "Vote now",
+"好きなグループとメンバーに投票しよう。": "Vote for your favorite groups and members.",
 };

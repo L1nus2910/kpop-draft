@@ -4,7 +4,7 @@ import { idolById, teamLabel, isDeparted, limitsLabel, lossesFor } from "./engin
 import { agencyShort, teamColor, memberName } from "./ui.js";
 
 const SITE_URL = "https://kdraft.pages.dev/";
-const DISPLAY = '"Dela Gothic One", "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif';
+const DISPLAY = 'system-ui, -apple-system, "SF Pro JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif';
 const SANS = '"Zen Kaku Gothic New", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif';
 
 function fitText(ctx, value, x, y, maxWidth, size, { color = "#191430", weight = 700, align = "left", min = 9, family = SANS } = {}) {
@@ -80,7 +80,7 @@ export async function createResultImage(state) {
 
   fitText(ctx, tr("KDRAFT  ドラフト結果"), pad, pad + 24, tableW, 20, { color: "#d6b062", weight: 700 });
   const total = teams.reduce((sum, t) => sum + (state.picks[t.id] || []).length, 0);
-  fitText(ctx, tr("最終ドラフト結果"), pad, pad + 84, tableW, 52, { color: "#ffffff", weight: 400, family: DISPLAY });
+  fitText(ctx, tr("最終ドラフト結果"), pad, pad + 84, tableW, 52, { color: "#ffffff", weight: 800, family: DISPLAY });
   const limits = limitsLabel(state.settings.limits);
   fitText(ctx, `${tr("{teams}チーム・{rounds}巡・合計{n}人", { teams: cols, rounds, n: total })}${limits ? `${tr("・縛り：")}${limits}` : ""}`, pad, pad + 136, tableW, 20, { color: "rgba(255,255,255,0.7)", weight: 700 });
 
@@ -114,7 +114,7 @@ export async function createResultImage(state) {
     const h = rowHeights[round - 1];
     ctx.fillStyle = "#e3deed";
     ctx.fillRect(tx, y, tableW, 1);
-    fitText(ctx, `${round}`, tx + roundW / 2, y + h / 2, roundW - 10, 28, { color: "#463f60", weight: 400, align: "center", family: DISPLAY });
+    fitText(ctx, `${round}`, tx + roundW / 2, y + h / 2, roundW - 10, 28, { color: "#463f60", weight: 800, align: "center", family: DISPLAY });
     teams.forEach((team, index) => {
       const x = tx + roundW + colW * index;
       if (index > 0 || true) { ctx.fillStyle = "#e3deed"; ctx.fillRect(x, y, 1, h); }
