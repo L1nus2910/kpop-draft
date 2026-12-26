@@ -89,17 +89,22 @@ function cardHTML(idol, index) {
   const total = idols.length;
   const isNew = P.fresh.has(index);
   const meta = [shortAgencyName(agencyFilterName(idol.agency)), valueLabel(idol.generation), idol.nationality && idol.nationality !== "未公表" ? valueLabel(idol.nationality) : ""].filter(Boolean);
+  const head = `<span class="pcard-head"><span>${esc(idol.group)}</span>${isNew ? `<em class="pcard-new">NEW</em>` : ""}</span>`;
+  const rest = `<span class="pcard-info"><small>${esc(meta.join("・"))}</small></span><span class="pcard-foot"><span>KDraft</span><span>No.${esc(idol.id)} / ${total}</span></span>`;
   return `<div class="pcard-slot ${flipped ? "is-open" : ""}" style="--i:${index}"><button type="button" class="pcard ${flipped ? "is-flipped" : ""}" data-pack="flip" data-index="${index}" style="--h:${groupHue(idol.group)};--i:${index}" aria-label="${flipped ? esc(`${memberName(idol)}（${idol.group}）`) : tr("{n}枚目をめくる", { n: index + 1 })}">
     <span class="pcard-inner">
       <span class="pcard-back" aria-hidden="true"><span>KDraft</span></span>
       <span class="pcard-front">
-        <span class="pcard-head"><span>${esc(idol.group)}</span></span>
-        <span class="pcard-art">${isNew ? `<em class="pcard-new">NEW</em>` : ""}<strong>${esc(memberName(idol))}</strong></span>
-        <span class="pcard-info"><small>${esc(meta.join("・"))}</small></span>
-        <span class="pcard-foot"><span>KDraft</span><span>No.${esc(idol.id)} / ${total}</span></span>
+        ${head}
+        <span class="pcard-art"><strong>${esc(memberName(idol))}</strong></span>
+        ${rest}
       </span>
     </span>
-  </button><button type="button" class="pcard-vote ${P.voted.has(index) ? "is-on" : ""}" data-pack="vote" data-index="${index}" aria-label="${esc(tr("{name}に1票", { name: memberName(idol) }))}" ${P.voteLeft === 0 ? "disabled" : ""} ${flipped ? "" : "tabindex=\"-1\""}>${voteLabel(index)}</button></div>`;
+  </button><span class="pcard-layer">
+    <span class="pcard-ghost" aria-hidden="true">${head}</span>
+    <span class="pcard-layer-art"><button type="button" class="pcard-vote ${P.voted.has(index) ? "is-on" : ""}" data-pack="vote" data-index="${index}" aria-label="${esc(tr("{name}に1票", { name: memberName(idol) }))}" ${P.voteLeft === 0 ? "disabled" : ""} ${flipped ? "" : "tabindex=\"-1\""}>${voteLabel(index)}</button></span>
+    <span class="pcard-ghost" aria-hidden="true">${rest}</span>
+  </span></div>`;
 }
 
 function progress() {

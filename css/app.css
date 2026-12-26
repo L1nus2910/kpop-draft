@@ -1822,14 +1822,18 @@ button.back-link { font: inherit; font-weight: 700; font-size: var(--fs-base); c
 .pack-grid.is-dealing .pcard-slot { animation: pcard-deal 0.45s var(--ease-out) both; animation-delay: calc(var(--i) * 60ms); }
 .pack-grid.is-dealing .pcard { animation: none; }
 .pcard-vote {
-  position: absolute; top: var(--sp-1); right: var(--sp-1); z-index: 2;
+  position: relative;
   display: inline-flex; align-items: center; gap: var(--sp-half); min-height: 32px; padding: 0 var(--sp-2);
   border: 0; border-radius: var(--r-pill); background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(216, 27, 96, 0.35);
   font: inherit; font-size: var(--fs-xs); font-weight: 800; cursor: pointer; -webkit-tap-highlight-color: transparent;
   opacity: 0; transform: scale(0.6); pointer-events: none;
   transition: opacity var(--dur-2) var(--ease), transform var(--dur-2) var(--ease-out), background-color var(--dur-1) var(--ease);
 }
-.pcard-new { position: absolute; top: var(--sp-1); left: var(--sp-1); }
+/* カードの上に同じ並びの透明な層を重ね、♡を名前の枠の右下に置く（ボタンの中にボタンを入れないため） */
+.pcard-layer { position: absolute; inset: 0; z-index: 2; display: grid; grid-template-rows: auto 1fr auto auto; gap: var(--sp-2); padding: var(--sp-2); pointer-events: none; }
+.pcard-ghost { display: contents; }
+.pcard-ghost > * { visibility: hidden; }
+.pcard-layer-art { display: flex; align-items: flex-end; justify-content: flex-end; min-height: 0; padding: var(--sp-1); }
 /* 指でも押しやすいように当たり判定を広げる */
 .pcard-vote::before { content: ""; position: absolute; inset: -6px; }
 .pcard-slot.is-open .pcard-vote { opacity: 1; transform: none; pointer-events: auto; transition-delay: 0.45s, 0.45s, 0s; }
@@ -1841,10 +1845,9 @@ button.back-link { font: inherit; font-weight: 700; font-size: var(--fs-base); c
 .pcard-vote:disabled:not(.is-on) { background: var(--bg-2); color: var(--faint); box-shadow: none; cursor: not-allowed; }
 .pcard-vote.is-pop .icon { animation: gv-pop 0.4s var(--ease-out); }
 @keyframes gv-pop { 40% { transform: scale(1.6); } }
-.pcard-slot.is-open .pcard-head { padding-right: calc(var(--sp-12) + var(--sp-2)); }
-.is-single .pcard-vote { top: var(--sp-2); right: var(--sp-2); min-height: var(--tap); padding: 0 var(--sp-3); font-size: var(--fs-sm); }
+.is-single .pcard-layer-art { padding: var(--sp-2); }
+.is-single .pcard-vote { min-height: var(--tap); padding: 0 var(--sp-3); font-size: var(--fs-sm); }
 .is-single .pcard-vote .icon { width: 16px; height: 16px; }
-.is-single .pcard-slot.is-open .pcard-head { padding-right: calc(var(--sp-16) + var(--sp-4)); }
 .gv-status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); margin: calc(var(--sp-3) * -1) 0 var(--sp-4); font-size: var(--fs-sm); font-weight: 700; color: var(--accent); }
 .gv-more { display: inline-flex; align-items: center; gap: var(--sp-half); min-height: 32px; padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: var(--ink-2); cursor: pointer; }
 .gv-more:hover { color: var(--accent); }
