@@ -657,4 +657,8 @@ export default {
 "今日の票は使い切りました": "You've used today's votes",
 "人気投票のランキングを見る": "See the popularity ranking",
 "投票できませんでした。通信状態を確認してください。": "Couldn't vote. Please check your connection.",
+"{n}票": "{n}",
+"推しに♡で1票（今日は3票まで）": "Tap ♡ to vote for your fave (3 a day)",
+"推しに♡で1票・今日の残り {n}票": "Tap ♡ to vote · {n} left today",
+"{name}に1票": "Vote for {name}",
 };

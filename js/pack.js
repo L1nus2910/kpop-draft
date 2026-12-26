@@ -89,17 +89,17 @@ function cardHTML(idol, index) {
   const total = idols.length;
   const isNew = P.fresh.has(index);
   const meta = [shortAgencyName(agencyFilterName(idol.agency)), valueLabel(idol.generation), idol.nationality && idol.nationality !== "未公表" ? valueLabel(idol.nationality) : ""].filter(Boolean);
-  return `<button type="button" class="pcard ${flipped ? "is-flipped" : ""}" data-pack="flip" data-index="${index}" style="--h:${groupHue(idol.group)};--i:${index}" aria-label="${flipped ? esc(`${memberName(idol)}（${idol.group}）`) : tr("{n}枚目をめくる", { n: index + 1 })}">
+  return `<div class="pcard-slot ${flipped ? "is-open" : ""}" style="--i:${index}"><button type="button" class="pcard ${flipped ? "is-flipped" : ""}" data-pack="flip" data-index="${index}" style="--h:${groupHue(idol.group)};--i:${index}" aria-label="${flipped ? esc(`${memberName(idol)}（${idol.group}）`) : tr("{n}枚目をめくる", { n: index + 1 })}">
     <span class="pcard-inner">
       <span class="pcard-back" aria-hidden="true"><span>KDraft</span></span>
       <span class="pcard-front">
-        <span class="pcard-head"><span>${esc(idol.group)}</span>${isNew ? `<em>NEW</em>` : ""}</span>
-        <span class="pcard-art"><strong>${esc(memberName(idol))}</strong></span>
+        <span class="pcard-head"><span>${esc(idol.group)}</span></span>
+        <span class="pcard-art">${isNew ? `<em class="pcard-new">NEW</em>` : ""}<strong>${esc(memberName(idol))}</strong></span>
         <span class="pcard-info"><small>${esc(meta.join("・"))}</small></span>
         <span class="pcard-foot"><span>KDraft</span><span>No.${esc(idol.id)} / ${total}</span></span>
       </span>
     </span>
-  </button>`;
+  </button><button type="button" class="pcard-vote ${P.voted.has(index) ? "is-on" : ""}" data-pack="vote" data-index="${index}" aria-label="${esc(tr("{name}に1票", { name: memberName(idol) }))}" ${P.voteLeft === 0 ? "disabled" : ""} ${flipped ? "" : "tabindex=\"-1\""}>${voteLabel(index)}</button></div>`;
 }
 
 function progress() {
@@ -171,25 +171,32 @@ function renderPackScreen() {
 
 const loadPoll = () => import("./poll.js");
 
-function voteBlock() {
+function voteLabel(i) {
+  const done = P.voted.get(i) || 0;
+  return `${icon("heart")}<span>${done ? tr("{n}票", { n: done }) : tr("1票")}</span>`;
+}
+function voteStatusText() {
   const left = P.voteLeft;
-  const rows = P.cards.map((idol, i) => {
-    const done = P.voted.get(i) || 0;
-    return `<li class="gv-row">
-      <span class="gv-name"><b>${esc(memberName(idol))}</b><small>${esc(idol.group)}</small></span>
-      ${done ? `<button type="button" class="gv-done" data-pack="vote-see" data-index="${i}">${tr("{n}票入れました", { n: done })}<span aria-hidden="true">›</span></button>` : ""}
-      <button type="button" class="gv-btn" data-pack="vote" data-index="${i}" ${left === 0 ? "disabled" : ""}>${icon("heart")}${tr("1票")}</button>
-    </li>`;
-  }).join("");
-  return `<section class="gacha-vote" aria-labelledby="gvTitle">
-    <div class="gv-head">
-      <h3 id="gvTitle">${P.cards.length > 1 ? tr("推しはいた？ その場で1票") : tr("このメンバーに1票")}</h3>
-      <span class="gv-left">${left === null ? tr("今日は3票まで") : left > 0 ? tr("今日の残り {n}票", { n: left }) : tr("今日の票は使い切りました")}</span>
-    </div>
-    ${P.voteError ? `<p class="gv-error">${esc(P.voteError)}</p>` : ""}
-    <ul class="gv-list">${rows}</ul>
-    <a class="gv-more" href="#/vote">${tr("人気投票のランキングを見る")}<span aria-hidden="true">›</span></a>
-  </section>`;
+  return left === null ? tr("推しに♡で1票（今日は3票まで）") : left > 0 ? tr("推しに♡で1票・今日の残り {n}票", { n: left }) : tr("今日の票は使い切りました");
+}
+function voteStatus() {
+  return `<p class="gv-status"><span id="gvLeft">${esc(voteStatusText())}</span><button type="button" class="gv-more" data-pack="vote-see">${tr("ランキング")}<span aria-hidden="true">›</span></button></p>
+    <p class="gv-error" id="gvError" ${P.voteError ? "" : "hidden"}>${esc(P.voteError)}</p>`;
+}
+/** 票を入れた後は画面を作り直さずに、ボタンと残り票数だけ書き換える（カードのアニメが再生し直さないように） */
+function updateVoteUI() {
+  if (!view) return;
+  view.querySelectorAll(".pcard-vote").forEach(button => {
+    const i = Number(button.dataset.index);
+    button.innerHTML = voteLabel(i);
+    button.classList.toggle("is-on", P.voted.has(i));
+    button.disabled = P.voteLeft === 0;
+    button.setAttribute("aria-label", tr("{name}に1票", { name: memberName(P.cards[i]) }));
+  });
+  const left = view.querySelector("#gvLeft");
+  if (left) left.textContent = voteStatusText();
+  const err = view.querySelector("#gvError");
+  if (err) { err.textContent = P.voteError; err.hidden = !P.voteError; }
 }
 
 function renderResult() {
@@ -199,8 +206,8 @@ function renderResult() {
       <div class="pack-result-head">
         <div><span class="eyebrow">${esc(packName())} PACK</span><h2>${allOpen ? (P.cards.length > 1 ? tr("チーム完成") : tr("このメンバーが出ました")) : tr("カードをタップしてめくろう")}</h2></div>
       </div>
+      ${voteStatus()}
       <div class="pack-grid ${P.cards.length === 1 ? "is-single" : ""} ${P.dealing ? "is-dealing" : ""}">${P.cards.map(cardHTML).join("")}</div>
-      ${allOpen ? voteBlock() : ""}
       <div class="pack-bar">
         ${allOpen
           ? `<button type="button" class="btn btn-primary btn-lg" data-pack="open">${tr("もう1回")}</button>`
@@ -260,7 +267,7 @@ function show(cards) {
   P.voted = new Map();
   P.voteError = "";
   // 投票の準備（ログイン・残り票数）を裏で始めておく
-  loadPoll().then(m => m.quickReady()).then(left => { P.voteLeft = left; if (P.flipped.size === P.cards.length) render(); }).catch(() => {});
+  loadPoll().then(m => m.quickReady()).then(left => { P.voteLeft = left; updateVoteUI(); }).catch(() => {});
   record(cards);
   P.flipped = new Set();
   P.dealing = !reducedMotion();
@@ -314,6 +321,8 @@ function flip(index) {
   const card = view.querySelector(`.pcard[data-index="${index}"]`);
   if (!card) return;
   card.classList.add("is-flipped");
+  card.parentElement?.classList.add("is-open");
+  card.parentElement?.querySelector(".pcard-vote")?.removeAttribute("tabindex");
   const idol = P.cards[index];
   card.setAttribute("aria-label", `${memberName(idol)}（${idol.group}）`);
   if (P.flipped.size === P.cards.length) setTimeout(render, reducedMotion() ? 0 : 650);
@@ -330,7 +339,12 @@ function onClick(event) {
   else if (action === "open") open();
   else if (action === "flip") flip(Number(target.dataset.index));
   else if (action === "vote") castVote(Number(target.dataset.index), target);
-  else if (action === "vote-see") loadPoll().then(m => m.openVoteFor(P.cards[Number(target.dataset.index)]));
+  else if (action === "vote-see") {
+    // 票を入れたメンバーが1人なら、その人を探した状態で開く
+    const voted = [...P.voted.keys()];
+    if (voted.length === 1) loadPoll().then(m => m.openVoteFor(P.cards[voted[0]]));
+    else location.hash = "#/vote";
+  }
   else if (action === "flip-all") P.cards.forEach((_, i) => setTimeout(() => flip(i), reducedMotion() ? 0 : i * 90));
   else if (action === "back") { P.cards = []; P.screen = "pack"; render(); window.scrollTo({ top: 0 }); }
   else if (action === "zukan") { P.screen = "zukan"; render(); window.scrollTo({ top: 0 }); }
@@ -354,7 +368,7 @@ async function castVote(index, button) {
   } catch (error) {
     P.voteError = error?.message || tr("投票できませんでした。通信状態を確認してください。");
   }
-  render();
+  updateVoteUI();
 }
 
 function onChange(event) {
