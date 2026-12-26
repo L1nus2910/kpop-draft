@@ -346,6 +346,46 @@ function refresh() {
   drawList();
 }
 
+
+// ---------------------------------------------------------------- ほかの画面からの投票（アイドルガチャの結果など）
+let quickPromise = null;
+/** ログインと自分の投票数の読み込みだけをする（ランキングは購読しない）。今日の残り票数を返す */
+export async function quickReady() {
+  if (!onlineConfigured()) throw new Error(tr("投票の設定が見つかりません。"));
+  if (!P.uid) {
+    quickPromise ||= (async () => {
+      P.uid = await identity();
+      const db = window.firebase.database();
+      if (!P.offsetWatched) {
+        P.offsetWatched = true;
+        db.ref(".info/serverTimeOffset").on("value", snap => { P.offset = Number(snap.val()) || 0; });
+      }
+      const voterSnap = await db.ref(`polls/voters/${P.uid}`).once("value");
+      P.voter = { g: null, m: null, ...(voterSnap.val() || {}) };
+    })().catch(error => { quickPromise = null; throw error; });
+    await quickPromise;
+  }
+  return remaining("m");
+}
+/** メンバーに1票。成功したら true */
+export async function quickVote(idol) {
+  await quickReady();
+  if (remaining("m") <= 0) return false;
+  const before = remaining("m");
+  await vote("m", encodeKey(idol.personKey));
+  return remaining("m") < before;
+}
+export const quickRemaining = () => (P.uid ? remaining("m") : VOTES_PER_DAY);
+/** 人気投票の画面を、このメンバーを探した状態で開く */
+export function openVoteFor(idol) {
+  P.kind = "m";
+  P.period = "d";
+  P.query = memberName(idol);
+  P.filters = emptyFilters();
+  P.limit = 30;
+  location.hash = "#/vote";
+}
+
 // ---------------------------------------------------------------- 操作
 export function onVoteClick(event) {
   const seg = event.target.closest("[data-poll-seg] button[data-value]");

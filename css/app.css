@@ -1816,3 +1816,28 @@ button.back-link { font: inherit; font-weight: 700; font-size: var(--fs-base); c
 }
 /* 事務所のボタンは6つなので、全部見えるように折り返す */
 .pack-chips:not(.is-sub) { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
+
+/* アイドルガチャ → その場で人気投票 */
+.gacha-vote { margin-top: var(--sp-6); padding: var(--sp-5); background: #fff; border-radius: var(--r-lg); box-shadow: var(--sh-2); }
+.gv-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-1) var(--sp-3); margin-bottom: var(--sp-3); }
+.gv-head h3 { margin: 0; font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.01em; }
+.gv-left { font-size: var(--fs-sm); font-weight: 700; color: var(--accent); }
+.gv-error { margin: 0 0 var(--sp-2); font-size: var(--fs-sm); color: var(--danger); }
+.gv-list { margin: 0; padding: 0; list-style: none; display: grid; }
+.gv-row { display: flex; align-items: center; gap: var(--sp-2); min-height: 56px; padding: var(--sp-2) 0; }
+.gv-row + .gv-row { border-top: 1px solid var(--hair); }
+.gv-name { flex: 1; min-width: 0; display: grid; }
+.gv-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-body); font-weight: 800; }
+.gv-name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-xs); color: var(--muted); }
+.gv-btn { flex: none; display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--tap); padding: 0 var(--sp-4); border: 0; border-radius: var(--r-pill); background: var(--accent); color: #fff; font: inherit; font-size: var(--fs-base); font-weight: 700; cursor: pointer; transition: background-color var(--dur-1) var(--ease), transform var(--dur-1) var(--ease); }
+.gv-btn .icon { width: 16px; height: 16px; }
+.gv-btn:hover:not(:disabled) { background: var(--accent-ink); }
+.gv-btn:active:not(:disabled) { transform: scale(0.95); }
+.gv-btn:disabled { background: var(--bg-2); color: var(--faint); cursor: not-allowed; }
+.gv-btn.is-pop .icon { animation: gv-pop 0.4s var(--ease-out); }
+@keyframes gv-pop { 40% { transform: scale(1.5); } }
+.gv-done { flex: none; padding: 0 var(--sp-2); min-height: var(--tap); border: 0; background: none; font: inherit; font-size: var(--fs-sm); font-weight: 700; color: var(--accent); cursor: pointer; }
+.gv-done span { margin-left: var(--sp-half); }
+.gv-more { display: inline-flex; gap: var(--sp-1); margin-top: var(--sp-3); font-size: var(--fs-base); font-weight: 700; color: var(--accent); text-decoration: none; }
+@media (max-width: 599px) { .gv-done { padding: 0; font-size: var(--fs-xs); } .gv-btn { padding: 0 var(--sp-3); } }
+@media (prefers-reduced-motion: reduce) { .gv-btn.is-pop .icon { animation: none; } }
